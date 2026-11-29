@@ -698,7 +698,7 @@
 }
 
 /*
- * ---- Les outils de la roue (métronome, manche, accords, sons) : comme la recherche ----
+ * ---- Les outils de la roue (métronome, manche, accords, sons, cercle des quintes) : comme la recherche ----
  * Ils sortent de la barre de navigation, à droite du bouton Outils et posés en bas, en se redressant ;
  * des coins arrondis, le même voile (dessiné par la page, nav.css). Cela remplace, pour eux seuls, l'ouverture « en corde » des
  * autres fenêtres.

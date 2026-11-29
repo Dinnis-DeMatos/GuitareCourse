@@ -11,7 +11,7 @@ import { Journal } from './Journal.tsx'
 import { Options } from './Options.tsx'
 import { closeOnEscape, openPanels, replacePanels, requestClose } from './panels.ts'
 
-/** Les quatre outils de la roue, dans le sens des aiguilles d'une montre depuis le haut. */
+/** Les outils de la roue, dans le sens des aiguilles d'une montre depuis le haut. */
 type Tool = { icon: IconName; label: string; open: () => void }
 
 interface JournalData {

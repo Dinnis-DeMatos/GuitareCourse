@@ -145,6 +145,17 @@ const ICONS = {
       </>
     ),
   },
+  /** Cercle des quintes : deux couronnes, une case allumée. */
+  fifths: {
+    box: '0 0 20 20',
+    body: (
+      <>
+        <circle {...stroke} strokeWidth="1.5" cx="10" cy="10" r="8" />
+        <circle {...stroke} strokeWidth="1.3" cx="10" cy="10" r="4.2" />
+        <path fill="currentColor" d="M10 2a8 8 0 0 1 4 1.07L12.1 6.36A4.2 4.2 0 0 0 10 5.8Z" />
+      </>
+    ),
+  },
   /** Routines : une liste d'exercices cochés. */
   routine: {
     box: '0 0 20 20',

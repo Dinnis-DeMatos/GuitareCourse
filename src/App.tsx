@@ -12,6 +12,7 @@ import { WhatsNew } from './ui/About.tsx'
 import { RecoveryNotice, type Recovery } from './ui/Backups.tsx'
 import { ChordBook } from './ui/ChordBook.tsx'
 import { ChordPlayer } from './ui/ChordPlayer.tsx'
+import { CircleOfFifths } from './ui/CircleOfFifths.tsx'
 import { FretboardTrainer } from './ui/FretboardTrainer.tsx'
 import { Intro } from './ui/Intro.tsx'
 import { Home } from './ui/Home.tsx'
@@ -85,6 +86,7 @@ export default function App() {
   const [metronomeOpen, setMetronomeOpen] = useState(false)
   const [chordsOpen, setChordsOpen] = useState(false)
   const [tonesOpen, setTonesOpen] = useState(false)
+  const [circleOpen, setCircleOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   // Ce que la recherche a demandé d'ouvrir : un repère dans sa leçon, un son, une partition.
   const [jump, setJump] = useState<{ lessonId: string; time: number; at: number } | null>(null)
@@ -343,6 +345,7 @@ export default function App() {
       <MetronomeDialog open={metronomeOpen} onClose={() => setMetronomeOpen(false)} />
       <ChordBook open={chordsOpen} onClose={() => setChordsOpen(false)} onPlay={setPlaying} />
       <ChordPlayer progression={playing} onClose={() => setPlaying(null)} />
+      <CircleOfFifths open={circleOpen} onClose={() => setCircleOpen(false)} />
       <Search
         open={searchOpen}
         courses={courses}
@@ -383,6 +386,7 @@ export default function App() {
         { icon: 'neck', label: 'Manche', open: () => setTrainerOpen(true) },
         { icon: 'chord', label: 'Accords', open: () => setChordsOpen(true) },
         { icon: 'amp', label: 'Sons', open: () => setTonesOpen(true) },
+        { icon: 'fifths', label: 'Quintes', open: () => setCircleOpen(true) },
       ]}
       onRoutines={() => go('routines')}
       onTabs={() => {

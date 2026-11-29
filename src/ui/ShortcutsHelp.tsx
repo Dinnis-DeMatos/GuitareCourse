@@ -10,7 +10,7 @@ const GUIDE: { title: string; text: string }[] = [
   },
   {
     title: 'La barre de gauche',
-    text: "Toujours là : l'accueil, puis les pages Cours, Routines et Tablatures. Tout en bas, la recherche (aussi avec Ctrl+K), la roue des outils (métronome, manche, accords, sons), puis le profil, qui ouvre votre parcours et les options. Sur écran étroit, elle passe en bas de l'écran.",
+    text: "Toujours là : l'accueil, puis les pages Cours, Routines et Tablatures. Tout en bas, la recherche (aussi avec Ctrl+K), la roue des outils (métronome, manche, accords, sons, cercle des quintes), puis le profil, qui ouvre votre parcours et les options. Sur écran étroit, elle passe en bas de l'écran.",
   },
   {
     title: 'Suivre le cours',
