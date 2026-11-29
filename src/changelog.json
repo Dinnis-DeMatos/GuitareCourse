@@ -1,5 +1,14 @@
 [
   {
+    "version": "2.6.0",
+    "items": [
+      "Nouvel outil Quintes dans la roue des outils : le cercle des quintes, avec les douze tonalités majeures autour et leurs relatives mineures dedans, en notation C D E… et en dièses.",
+      "Choisissez une tonalité : son armure s'affiche au centre et ses voisines s'allument, ce sont les accords qui vont ensemble.",
+      "À côté du cercle, les sept notes de la gamme et le rôle de chacune : fondamentale, seconde, tierce, quarte, quinte, sixte et septième.",
+      "En dessous, les sept accords de la tonalité avec leur degré et leur diagramme."
+    ]
+  },
+  {
     "version": "2.5.1",
     "items": [
       "Les notes longues d'une leçon sont bien enregistrées : au-delà d'environ 15 000 caractères (moins avec des accents ou beaucoup de repères), elles étaient refusées et perdues à la fermeture.",
