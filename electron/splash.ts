@@ -52,8 +52,9 @@ export function splashPage(version: string, theme: Theme, finish?: string): stri
     --text: ${css(c.text)}; --text-3: ${css(c.text3)}; --finish: ${css(c.finish)};
   }
   * { box-sizing: border-box; margin: 0; }
-  html, body { height: 100%; overflow: hidden; background: transparent; }
-  body {
+  /* Le panneau est un <main> : sur <body>, son fond s'étendrait à toute la fenêtre, coins compris. */
+  html, body, main { height: 100%; overflow: hidden; }
+  main {
     display: grid; grid-template-rows: auto 1fr auto; padding: 22px 24px 20px;
     border: 1px solid var(--line-strong); border-radius: 20px; background: var(--panel); color: var(--text);
     font: 500 14px/1.3 'GC DIN', Bahnschrift, sans-serif; user-select: none; -webkit-app-region: drag;
@@ -79,6 +80,7 @@ export function splashPage(version: string, theme: Theme, finish?: string): stri
   @media (prefers-reduced-motion: reduce) { .played, .cursor { transition: none; } .installing .cursor { animation: none; } }
 </style>
 <body>
+<main>
   <header>
     <div>
       <p class="kicker"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="${PICK}"/></svg><span id="kicker">Mise à jour</span></p>
@@ -92,6 +94,7 @@ export function splashPage(version: string, theme: Theme, finish?: string): stri
     <div class="cursor"></div>
   </div>
   <footer id="footer" role="status">Téléchargement… L'application redémarre d'elle-même une fois à jour.</footer>
+</main>
   <script>
     window.progress = (percent) => {
       document.getElementById('staff').style.setProperty('--p', percent / 100)
