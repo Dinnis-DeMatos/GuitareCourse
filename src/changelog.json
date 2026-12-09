@@ -1,5 +1,11 @@
 [
   {
+    "version": "2.7.1",
+    "items": [
+      "La fenêtre de mise à jour a enfin de vrais coins arrondis, comme les autres fenêtres de l'application."
+    ]
+  },
+  {
     "version": "2.7.0",
     "items": [
       "Partez en vacances sans perdre votre série : le bouton Geler, sur la carte de la mascotte, la met en pause. Les jours sans jouer ne la cassent plus, sans compter pour autant.",
