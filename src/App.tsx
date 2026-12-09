@@ -112,6 +112,8 @@ export default function App() {
     useAnnotations(setSaveError)
 
   const courses = useMemo(() => (root ? listCourses(root) : []), [root])
+  // Les dossiers des méthodes, où l'onglet Tablatures cherche aussi des partitions.
+  const courseFolders = useMemo(() => root?.folders.filter((f) => courses.some((c) => c.id === f.path)) ?? [], [root, courses])
   const course: Course | null = courses.find((c) => c.id === courseId) ?? courses[0] ?? null
   const outline = course?.outline ?? NO_ITEMS
   const lessons = course?.lessons ?? NO_LESSONS
@@ -349,6 +351,7 @@ export default function App() {
       <Search
         open={searchOpen}
         courses={courses}
+        courseFolders={courseFolders}
         annotations={annotations}
         onPick={pickFound}
         onClose={() => setSearchOpen(false)}
@@ -532,7 +535,7 @@ export default function App() {
         onStart={(routine) => setPractice({ routine, started: Date.now() })}
         onStop={() => setPractice(null)}
       />
-      <TabLibrary open={page === 'tabs'} start={tabStart} volume={sound.muted ? 0 : sound.volume} />
+      <TabLibrary open={page === 'tabs'} start={tabStart} courses={courseFolders} lessons={courses} volume={sound.muted ? 0 : sound.volume} />
       {tools}
     </div>
   )

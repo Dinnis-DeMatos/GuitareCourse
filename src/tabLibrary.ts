@@ -4,7 +4,24 @@ import type { CourseFile, CourseFolder } from './courseTypes.ts'
 export interface LibraryScore {
   file: CourseFile
   crumbs: string[]
+  /** Présent si la partition vient d'un cours (nom de la méthode) : `file.path` part alors du dossier des cours. */
+  course?: string
 }
+
+/**
+ * Les partitions rangées dans les cours, à la suite de celles du dossier des tablatures. Celles déjà
+ * présentes dans ce dossier (même nom, même extension, même taille) ne sont pas répétées.
+ */
+export function withCourseScores(library: LibraryScore[], courses: CourseFolder[]): LibraryScore[] {
+  const known = new Set(library.map(({ file }) => `${file.title}.${file.ext}:${file.size}`))
+  const fromCourses = courses
+    .flatMap((course) => listScores(course, [course.name]).map((score) => ({ ...score, course: course.name })))
+    .filter(({ file }) => !known.has(`${file.title}.${file.ext}:${file.size}`))
+  return [...library, ...fromCourses]
+}
+
+/** Adresse de la partition : servie depuis les cours ou depuis le dossier des tablatures. */
+export const scoreUrl = (score: LibraryScore) => tabUrl(score.file, score.course ? '/media/' : '/tabs/')
 
 /**
  * Les partitions Guitar Pro du dossier, sous-dossiers compris, dans l'ordre du dossier. Un .gp et un .gpx
@@ -35,7 +52,7 @@ export function filterScores(scores: LibraryScore[], query: string): LibraryScor
   return scores.filter((score) => matchesWords(words, [score.file.title, ...score.crumbs].join(' ')))
 }
 
-/** Adresse d'un fichier du dossier des tablatures, servi par le serveur local. */
-export function tabUrl(file: CourseFile): string {
-  return '/tabs/' + file.path.split('/').map(encodeURIComponent).join('/')
+/** Adresse d'un fichier du dossier des tablatures (ou des cours, avec `root` = « /media/ »), servi par le serveur local. */
+export function tabUrl(file: CourseFile, root = '/tabs/'): string {
+  return root + file.path.split('/').map(encodeURIComponent).join('/')
 }

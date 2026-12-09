@@ -1,7 +1,7 @@
 import type { AnnotationsMap, Bookmark, ChordProgression } from './courseTypes.ts'
 import type { Course, Lesson } from './lessons.ts'
 import { filterRoutines, type Routine } from './routines.ts'
-import { filterScores, fold, matchesWords, wordsOf, type LibraryScore } from './tabLibrary.ts'
+import { filterScores, fold, matchesWords, scoreUrl, wordsOf, type LibraryScore } from './tabLibrary.ts'
 import { filterTones, type Tone } from './tones.ts'
 
 // Recherche dans toute l'application : leçons, notes, repères, puis ce qu'on a rangé dans les outils.
@@ -73,7 +73,7 @@ export function search(sources: SearchSources, query: string): SearchHit[] {
   for (const tone of filterTones(sources.tones ?? [], query))
     hits.push({ key: 's:' + tone.id, title: tone.name, detail: [tone.artist, tone.amp].filter(Boolean).join(' · '), target: { kind: 'tone', tone } })
   for (const score of filterScores(sources.scores ?? [], query))
-    hits.push({ key: 't:' + score.file.path, title: score.file.title, detail: score.crumbs.join(' / ') || 'Tablatures', target: { kind: 'tab', score } })
+    hits.push({ key: 't:' + scoreUrl(score), title: `${score.file.title} .${score.file.ext}`, detail: score.crumbs.join(' / ') || 'Tablatures', target: { kind: 'tab', score } })
 
   return hits
 }

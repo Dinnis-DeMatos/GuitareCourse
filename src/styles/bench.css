@@ -632,12 +632,18 @@ button.link {
   gap: clamp(24px, 3vw, 48px);
 }
 
-/* La liste reste en vue pendant qu'on lit la partition. */
+/*
+ * La liste reste en vue pendant qu'on lit la partition, et prend exactement la hauteur de la colonne de
+ * la partition : `contain: size` l'empêche d'agrandir la rangée, elle s'étire à la hauteur de sa voisine.
+ */
 .tablib-index {
   position: sticky;
   top: 24px;
-  display: grid;
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
   min-width: 0;
+  contain: size;
 }
 
 /* La partition, séparée de la liste par un filet. */
@@ -655,6 +661,7 @@ button.link {
 
   .tablib-index {
     position: static;
+    contain: none;
   }
 
   .tablib-view {
@@ -676,11 +683,23 @@ button.link {
   margin: 8px 0 14px;
 }
 
-/* La liste seule défile : le titre et la recherche restent en vue. */
+/* La liste seule défile, dans la place qui reste sous la recherche : le titre et la recherche restent en vue. */
 .tablib-list {
-  max-height: calc(100vh - 20rem);
+  flex: 1 1 0;
+  min-height: 0;
   overflow-y: auto;
   border-top: 1px solid var(--line);
+  /* La liste s'efface vers le bas au lieu d'être coupée net ; la marge laisse remonter la dernière ligne hors du fondu. */
+  padding-bottom: 56px;
+  mask-image: linear-gradient(#000 calc(100% - 72px), transparent);
+}
+
+/* Sur une colonne, la liste n'a plus de voisine à égaler : elle garde sa propre hauteur. */
+@media (max-width: 860px) {
+  .tablib-list {
+    flex: none;
+    max-height: calc(100vh - 20rem);
+  }
 }
 
 .tablib-list li {
@@ -691,12 +710,11 @@ button.link {
 .tablib-list button {
   position: relative;
   display: grid;
-  grid-template-columns: 32px minmax(0, 1fr);
-  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
   align-items: center;
   width: 100%;
   min-height: 44px;
-  padding: 10px 8px;
+  padding: 10px 14px;
   border: 0;
   background: none;
   text-align: left;
@@ -724,8 +742,11 @@ button.link {
 
 .tablib-crumbs {
   margin-top: 2px;
+  overflow: hidden;
   color: var(--text-2);
   font-size: 12.5px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 /* Le lecteur des leçons occupe tout son cadre : on lui donne la hauteur de la fenêtre, sous le titre. */

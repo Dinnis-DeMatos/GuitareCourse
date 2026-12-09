@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { CourseFolder } from '../courseTypes.ts'
 import { changeTabsDir, TABS_DIR_CHANGED } from '../desktop.ts'
-import { filterScores, listScores, tabUrl, type LibraryScore } from '../tabLibrary.ts'
+import type { Course } from '../lessons.ts'
+import { filterScores, listScores, scoreUrl, withCourseScores, type LibraryScore } from '../tabLibrary.ts'
 import { Icon } from './Icon.tsx'
 import { ScoreSkeleton, ScoreView, type ScoreControls } from './ScoreView.tsx'
 
@@ -10,18 +11,32 @@ type Library = { tree: CourseFolder | null } | { error: string }
 
 /**
  * La page des tablatures rangées hors des cours : un dossier choisi une fois, dont les fichiers Guitar Pro
- * (.gp, .gpx) se lisent avec le même lecteur que dans les leçons. Deux colonnes : la liste (recherche
- * comprise) à gauche, la partition choisie à droite. `start` : la partition à ouvrir d'emblée.
+ * (.gp, .gpx) se lisent avec le même lecteur que dans les leçons, suivis de ceux rangés dans les cours.
+ * Deux colonnes : la liste (recherche comprise) à gauche, la partition choisie à droite. `start` : la
+ * partition à ouvrir d'emblée.
  */
 export function TabLibrary({
   open,
   start = null,
+  courses,
+  lessons,
   volume,
 }: {
   open: boolean
   start?: LibraryScore | null
+  /** Les dossiers des méthodes, où chercher aussi des partitions. */
+  courses: CourseFolder[]
+  /** Les méthodes lues en leçons : on y trouve l'épisode d'une partition (le contexte de sa leçon). */
+  lessons: Course[]
   volume: number
 }) {
+  // Pour chaque fichier des cours, l'épisode où il sert (le contexte de la première leçon qui l'utilise).
+  const episodes = useMemo(() => {
+    const map = new Map<string, string>()
+    for (const lesson of lessons.flatMap((c) => c.lessons))
+      for (const file of lesson.resources) if (!map.has(file.path)) map.set(file.path, lesson.context)
+    return map
+  }, [lessons])
   const page = useRef<HTMLElement>(null)
   const controls = useRef<ScoreControls>(null)
   const [library, setLibrary] = useState<Library | null>(null)
@@ -64,7 +79,9 @@ export function TabLibrary({
   }
 
   const tree = library && 'tree' in library ? library.tree : null
-  const scores = tree ? listScores(tree) : []
+  const scores = withCourseScores(tree ? listScores(tree) : [], courses)
+  // Sans dossier des tablatures lisible, la liste ne montre que les cours : on dit pourquoi au-dessus.
+  const noFolder = library !== null && ('error' in library || tree === null)
   const shown = filterScores(scores, query)
   // Le premier choix du dossier se fait ici ; en changer se fait dans les options (Profil).
   const chooseButton = changeTabsDir && (
@@ -100,7 +117,7 @@ export function TabLibrary({
           <p className="tablib-lead" role="status">
             Lecture du dossier…
           </p>
-        ) : 'error' in library || tree === null ? (
+        ) : noFolder && scores.length === 0 ? (
           <div className="tablib-empty">
             <p className="tablib-lead">
               {'error' in library
@@ -111,13 +128,24 @@ export function TabLibrary({
           </div>
         ) : scores.length === 0 ? (
           <div className="tablib-empty">
-            <p className="tablib-lead">Aucun fichier .gp ou .gpx dans « {tree.name} ».</p>
+            <p className="tablib-lead">Aucun fichier .gp ou .gpx dans « {tree?.name} » ni dans les cours.</p>
           </div>
         ) : (
           <div className="tablib-layout">
             <div className="tablib-index">
+              {noFolder && (
+                <>
+                  <p className="tablib-lead">
+                    {'error' in library
+                      ? "Le dossier des tablatures n'a pas pu être lu : seules celles des cours sont listées."
+                      : 'Seules les tablatures des cours sont listées : choisissez aussi un dossier pour les vôtres.'}
+                  </p>
+                  {chooseButton}
+                </>
+              )}
               <label htmlFor="tablib-search" className="silk">
-                Rechercher dans « {tree.name} » · {scores.length} tablature{scores.length > 1 ? 's' : ''}
+                {/* Court, sur une ligne : d'où vient chaque tablature se lit déjà sous son titre. */}
+                Rechercher · {scores.length} tablature{scores.length > 1 ? 's' : ''}
               </label>
               <input
                 id="tablib-search"
@@ -133,22 +161,24 @@ export function TabLibrary({
               ) : (
                 <ul className="tab-list tablib-list">
                   {shown.map((score) => (
-                    <li key={score.file.path}>
+                    <li key={scoreUrl(score)}>
                       <button
                         type="button"
-                        aria-current={current?.file.path === score.file.path ? 'true' : undefined}
+                        aria-current={current && scoreUrl(current) === scoreUrl(score) ? 'true' : undefined}
                         onClick={() => show(score)}
                       >
-                        <span className="tab-icon" aria-hidden="true">
-                          <span>T</span>
-                          <span>A</span>
-                          <span>B</span>
-                        </span>
                         <span>
                           <span className="tab-title">
                             {score.file.title} <span className="tablib-ext">.{score.file.ext}</span>
                           </span>
-                          {score.crumbs.length > 0 && <span className="tablib-crumbs">{score.crumbs.join(' / ')}</span>}
+                          {/* Pour une tablature de cours : le cours et l'épisode ; le chemin complet s'affiche au survol et au-dessus de la partition. */}
+                          {score.crumbs.length > 0 && (
+                            <span className="tablib-crumbs" title={score.crumbs.join(' / ')}>
+                              {score.course
+                                ? [score.course, episodes.get(score.file.path)].filter(Boolean).join(' — ')
+                                : score.crumbs.join(' / ')}
+                            </span>
+                          )}
                         </span>
                       </button>
                     </li>
@@ -165,7 +195,7 @@ export function TabLibrary({
                     {current.file.title} <span className="tablib-ext">.{current.file.ext}</span>
                   </h3>
                   <div className="tablib-score">
-                    <ScoreView key={current.file.path} url={tabUrl(current.file)} title={current.file.title} volume={volume} controlsRef={controls} back={null} />
+                    <ScoreView key={scoreUrl(current)} url={scoreUrl(current)} title={current.file.title} volume={volume} controlsRef={controls} back={null} />
                   </div>
                 </>
               ) : (

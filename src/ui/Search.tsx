@@ -4,7 +4,7 @@ import type { Course } from '../lessons.ts'
 import { formatTime } from '../progress.ts'
 import type { Routine } from '../routines.ts'
 import { MAX_PER_KIND, search, type SearchHit, type SearchSources, type SearchTarget } from '../search.ts'
-import { listScores } from '../tabLibrary.ts'
+import { listScores, withCourseScores } from '../tabLibrary.ts'
 import type { Tone } from '../tones.ts'
 import { CloseKey } from './CloseKey.tsx'
 import { readOrNull } from '../media.ts'
@@ -44,12 +44,15 @@ const NO_TOOLS: Tools = { progressions: null, routines: null, tones: null, score
 export function Search({
   open,
   courses,
+  courseFolders,
   annotations,
   onPick,
   onClose,
 }: {
   open: boolean
   courses: Course[]
+  /** Les dossiers des méthodes : leurs partitions s'ajoutent à celles du dossier des tablatures. */
+  courseFolders: CourseFolder[]
   annotations: AnnotationsMap
   onPick: (target: SearchTarget) => void
   onClose: () => void
@@ -57,7 +60,11 @@ export function Search({
   const dialog = useRef<HTMLDialogElement>(null)
   const list = useRef<HTMLDivElement>(null)
   const [query, setQuery] = useState('')
-  const [tools, setTools] = useState<Tools>(NO_TOOLS)
+  const [library, setTools] = useState<Tools>(NO_TOOLS)
+  const tools = useMemo(
+    () => ({ ...library, scores: withCourseScores(library.scores ?? [], courseFolders) }),
+    [library, courseFolders],
+  )
   // Tiré à chaque ouverture : les exemples proposés changent d'une fois à l'autre.
   const [seed, setSeed] = useState(0)
   const [tick, setTick] = useState(0)

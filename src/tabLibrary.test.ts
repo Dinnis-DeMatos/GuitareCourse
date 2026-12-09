@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { CourseFile, CourseFolder } from './courseTypes.ts'
-import { filterScores, listScores, tabUrl } from './tabLibrary.ts'
+import { filterScores, listScores, scoreUrl, tabUrl, withCourseScores } from './tabLibrary.ts'
 
 const file = (title: string, ext: string, dir = ''): CourseFile => ({
   title,
@@ -39,5 +39,22 @@ describe('filterScores', () => {
 describe('tabUrl', () => {
   it('encode chaque partie du chemin', () => {
     expect(tabUrl(file('Ma ballade #2', 'gp', 'Été/'))).toBe('/tabs/%C3%89t%C3%A9/Ma%20ballade%20%232.gp')
+  })
+})
+
+describe('withCourseScores', () => {
+  it('ajoute les partitions des cours, sans répéter celles du dossier des tablatures', () => {
+    const course: CourseFolder = {
+      name: 'Méthode',
+      path: 'Méthode',
+      files: [file('Blues', 'gp', 'Méthode/'), file('Étude', 'gpx', 'Méthode/')],
+      folders: [],
+    }
+    const scores = withCourseScores(listScores(tree), [course])
+    expect(scores).toHaveLength(5)
+    const added = scores[4]
+    expect([added.file.path, added.crumbs, added.course]).toEqual(['Méthode/Étude.gpx', ['Méthode'], 'Méthode'])
+    expect(scoreUrl(added)).toBe('/media/M%C3%A9thode/%C3%89tude.gpx')
+    expect(scoreUrl(scores[0])).toBe('/tabs/Blues.gp')
   })
 })
