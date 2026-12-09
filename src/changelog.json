@@ -1,5 +1,13 @@
 [
   {
+    "version": "2.8.0",
+    "items": [
+      "L'onglet Tablatures retrouve aussi les partitions Guitar Pro rangées dans vos cours, à la suite de celles de votre dossier, sans les compter deux fois. Sous chaque titre : le cours et l'épisode d'où elle vient.",
+      "La recherche les trouve aussi, avec l'extension (.gp ou .gpx) pour distinguer les deux versions d'un même morceau.",
+      "Une liste plus nette : elle prend la hauteur de la partition et s'efface en douceur vers le bas."
+    ]
+  },
+  {
     "version": "2.7.1",
     "items": [
       "La fenêtre de mise à jour a enfin de vrais coins arrondis, comme les autres fenêtres de l'application."
