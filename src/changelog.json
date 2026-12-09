@@ -1,5 +1,12 @@
 [
   {
+    "version": "2.7.0",
+    "items": [
+      "Partez en vacances sans perdre votre série : le bouton Geler, sur la carte de la mascotte, la met en pause. Les jours sans jouer ne la cassent plus, sans compter pour autant.",
+      "Gelée, la mascotte se fige dans un glaçon et sa scène passe au bleu glacier. Dégeler la remet en route : le jour du retour reste en pause, le lendemain compte à nouveau."
+    ]
+  },
+  {
     "version": "2.6.0",
     "items": [
       "Nouvel outil Quintes dans la roue des outils : le cercle des quintes, avec les douze tonalités majeures autour et leurs relatives mineures dedans, en notation C D E… et en dièses.",
