@@ -29,15 +29,25 @@ function Draw({ children }: { children: ReactNode }) {
  * Des calques HTML empilés, et non un seul SVG : Chromium refait la mise en page et le dessin à chaque
  * image quand une partie d'un SVG bouge, alors qu'un calque glisse sur la carte graphique, à la fréquence
  * de l'écran. On n'anime donc que des `Part`, jamais ce qu'il y a dans un `Draw`.
- * `happy` : il a joué aujourd'hui ; sinon il attend.
+ * `happy` : il a joué aujourd'hui ; sinon il attend. `frozen` : la série est en pause, il est pris dans la glace.
  */
-export function MascotArt({ stage, happy }: { stage: number; happy: boolean }) {
+export function MascotArt({ stage, happy, frozen = false }: { stage: number; happy: boolean; frozen?: boolean }) {
   const root = {
     className: 'mascot-art',
     'aria-hidden': true,
     'data-stage': stage,
     'data-waiting': !happy || undefined,
+    'data-frozen': frozen || undefined,
   }
+  // Le glaçon, posé sur le plancher par-dessus tout le reste, et deux flocons.
+  const ice = frozen && (
+    <Draw>
+      <rect className="m-ice" x="22" y="18" width="156" height="170" rx="16" />
+      <path className="m-ice-glint" d="M36 52V34h18M164 150v22h-20M40 70v22" />
+      <path className="m-flake" d="M18 18v16M10 26h16M12 20l12 12M24 20 12 32" />
+      <path className="m-flake" d="M186 52v12M180 58h12M182 54l8 8M190 54l-8 8" />
+    </Draw>
+  )
   const floor = (
     <Draw>
       <path className="m-floor" d="M28 188H172" />
@@ -66,6 +76,7 @@ export function MascotArt({ stage, happy }: { stage: number; happy: boolean }) {
             <path className="m-asleep-line" d="M169 28h10l-10 12h10" />
           </Draw>
         </Part>
+        {ice}
       </div>
     )
 
@@ -256,6 +267,7 @@ export function MascotArt({ stage, happy }: { stage: number; happy: boolean }) {
           </Part>
         </div>
       </Part>
+      {ice}
     </div>
   )
 }

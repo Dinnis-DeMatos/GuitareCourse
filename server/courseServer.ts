@@ -10,6 +10,7 @@ import { backupDataFiles, listBackups, restoreBackup } from './backups.ts'
 import { parseProgressionUpdate, readProgressions, saveProgression } from './chords.ts'
 import { recoveries } from './jsonStore.ts'
 import { readFavorites, setFavorite } from './favorites.ts'
+import { parseFreezeUpdate, readFreezes, setFrozen } from './freezes.ts'
 import { readProgress, saveProgress } from './progress.ts'
 import { relinkMoved } from './relink.ts'
 import { addRun, parseRoutineUpdate, readRoutines, readRuns, saveRoutine } from './routines.ts'
@@ -178,6 +179,8 @@ const store = <T>(s: Store<T>) => s as Store<unknown>
  *   PUT /api/routines      → ajoute, remplace ou supprime une routine { id, routine | null }
  *   GET /api/routine-runs  → routines menées jusqu'au bout, pour le parcours
  *   POST /api/routine-runs → note une routine terminée { name, minutes }
+ *   GET /api/freezes       → pauses de la série de la mascotte (vacances)
+ *   PUT /api/freezes       → gèle ou reprend la série { frozen }
  *   GET /api/backups      → sauvegardes des données (une par jour, plus l'état d'avant la dernière restauration)
  *   POST /api/backups      → remet une sauvegarde { name }
  *   GET /api/recoveries    → fichiers abîmés remplacés par leur sauvegarde depuis le démarrage
@@ -201,8 +204,9 @@ export function courseHandler(
   const tonesFile = data('tones.json')
   const routinesFile = data('routines.json')
   const runsFile = data('routine-runs.json')
+  const freezesFile = data('freezes.json')
   const root = path.resolve(coursesDir)
-  const dataFiles = [progressFile, favoritesFile, annotationsFile, trainerFile, chordsFile, tonesFile, routinesFile, runsFile]
+  const dataFiles = [progressFile, favoritesFile, annotationsFile, trainerFile, chordsFile, tonesFile, routinesFile, runsFile, freezesFile]
   // La sauvegarde du jour : au premier accès aux données (pas au build), et un échec n'empêche pas de s'en servir.
   let backedUp: Promise<void> | null = null
   const ensureBackedUp = () =>
@@ -276,6 +280,13 @@ export function courseHandler(
       parse: parseRun,
       save: (run) => addRun(runsFile, run),
       invalid: 'Routine terminée invalide.',
+    }),
+    '/api/freezes': store({
+      read: () => readFreezes(freezesFile),
+      write: 'PUT',
+      parse: parseFreezeUpdate,
+      save: ({ frozen }) => setFrozen(freezesFile, frozen),
+      invalid: 'Gel invalide.',
     }),
     '/api/routines': store({
       read: () => readRoutines(routinesFile),

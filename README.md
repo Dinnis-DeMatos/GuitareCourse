@@ -70,7 +70,8 @@ Une interface à plat, noire et blanche, où une seule couleur vive parle à la 
   dépoli qui laisse la barre nette et cliquable.
 - **Mascotte** : sur l'accueil, un médiator évolue avec les jours de pratique d'affilée (1, 3, 7, 14, 30,
   60 puis 100). Comptent une leçon regardée ou terminée, une séance du manche et une routine menée au
-  bout ; un jour manqué et il se rendort. Formes et seuils : `src/streak.ts`, dessin : `src/ui/MascotArt.tsx`,
+  bout ; un jour manqué et il se rendort. Pour des vacances, « Geler la série » la met en pause : il se fige
+  dans un glaçon et les jours sans jouer ne la cassent pas (sans compter non plus). Formes et seuils : `src/streak.ts`, dessin : `src/ui/MascotArt.tsx`,
   animation de chaque forme : `src/styles/mascot-motion.css`. Son cadre est une scène (allumée si l'on a joué
   dans la journée) au-dessus d'un manche où chaque case est un niveau : `src/styles/mascot.css`.
 - **Ouverture** : le médiator du logo tombe sur six cordes, rebondit, devient la mascotte à sa forme du

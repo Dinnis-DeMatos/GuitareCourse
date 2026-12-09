@@ -50,6 +50,15 @@ describe('API des données', () => {
     expect((await send('/api/routines', 'POST', {})).status).toBe(405)
   })
 
+  it('gèle puis reprend la série, sans ouvrir deux pauses', async () => {
+    await send('/api/freezes', 'PUT', { frozen: true })
+    await send('/api/freezes', 'PUT', { frozen: true })
+    expect(await (await send('/api/freezes', 'GET')).json()).toEqual([{ from: expect.any(String) }])
+    await send('/api/freezes', 'PUT', { frozen: false })
+    expect(await (await send('/api/freezes', 'GET')).json()).toEqual([{ from: expect.any(String), to: expect.any(String) }])
+    expect((await send('/api/freezes', 'PUT', { frozen: 'oui' })).status).toBe(400)
+  })
+
   it('refuse une sauvegarde inconnue', async () => {
     expect((await send('/api/backups', 'POST', { name: 'nope' })).status).toBe(400)
   })

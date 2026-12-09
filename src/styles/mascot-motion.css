@@ -469,6 +469,11 @@
   }
 }
 
+/* Gelé : il reste figé dans la pose où la glace l'a pris. */
+.mascot-art[data-frozen] * {
+  animation-play-state: paused !important;
+}
+
 /* Derrière le voile d'un outil, il s'arrête : le flou serait recalculé à chaque image. */
 body:has(dialog[open], :popover-open) .mascot-art * {
   animation-play-state: paused !important;

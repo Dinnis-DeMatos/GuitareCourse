@@ -21,6 +21,10 @@ const ICONS = {
   },
   play: { box: '0 0 20 20', body: <path fill="currentColor" d="M5.5 3.2 17 10 5.5 16.8Z" /> },
   pause: { box: '0 0 20 20', body: <path fill="currentColor" d="M4.5 3.5h4v13h-4zM11.5 3.5h4v13h-4z" /> },
+  snowflake: {
+    box: '0 0 20 20',
+    body: <path {...stroke} strokeWidth="1.7" strokeLinecap="round" d="M10 2v16M3.1 6l13.8 8M3.1 14l13.8-8M7.5 3.5 10 6l2.5-2.5M7.5 16.5 10 14l2.5 2.5" />,
+  },
   check: { box: '0 0 10 10', body: <path {...stroke} strokeWidth="2" d="m1.6 5.2 2.3 2.3 4.4-5" /> },
   star: {
     box: '0 0 20 20',

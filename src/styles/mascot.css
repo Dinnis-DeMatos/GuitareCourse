@@ -52,6 +52,14 @@
   --boards: color-mix(in srgb, var(--text) 9%, var(--panel));
 }
 
+/* Gelée : la scène passe au bleu glacier, quelle que soit la couleur de l'application. */
+.mascot[data-frozen] {
+  --scene: color-mix(in srgb, var(--daphne) 10%, var(--panel));
+  --spot: color-mix(in srgb, var(--daphne) 18%, var(--panel));
+  --boards: color-mix(in srgb, var(--daphne) 26%, var(--panel));
+  --edge: var(--daphne);
+}
+
 /* ---- L'en-tête : le niveau, en pastille ---- */
 
 .mascot-head {
@@ -73,6 +81,12 @@
   border-color: var(--finish);
   background: var(--finish);
   color: var(--ink);
+}
+
+.mascot[data-frozen] .mascot-head h2 {
+  border-color: var(--daphne);
+  background: none;
+  color: var(--daphne);
 }
 
 /* ---- La scène ---- */
@@ -156,6 +170,24 @@
   font-size: 13px;
 }
 
+.mascot-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.mascot-freeze {
+  flex: none;
+  height: 30px;
+  padding: 0 10px;
+}
+
+.mascot[data-frozen] .mascot-freeze {
+  border-color: var(--daphne);
+  background: var(--daphne);
+}
+
 .mascot-status {
   color: var(--text-2);
   font-size: 14px;
@@ -216,6 +248,17 @@
 .mascot-next p {
   color: var(--text-3);
   font-size: 13px;
+}
+
+/* Le manche gelé : les cordes jouées prennent la couleur de la glace. */
+.mascot[data-frozen] .mascot-neck::after {
+  background: repeating-linear-gradient(to bottom, var(--daphne) 0 1px, transparent 1px 3.8px);
+}
+
+.mascot[data-frozen] .mascot-fret[data-won]::before,
+.mascot[data-frozen] .mascot-fret[data-won]:last-child::after {
+  border-color: var(--daphne);
+  background: var(--daphne);
 }
 
 /* ---- Le dessin : des calques empilés, tous de la taille du dessin ---- */
@@ -348,6 +391,27 @@
 .m-strings {
   stroke: var(--panel);
   stroke-width: 1;
+}
+
+/* Pris dans la glace : décoloré, bleui, et figé (mascot-motion.css). */
+.mascot-art[data-frozen] > .m-part:not(:last-child) {
+  filter: saturate(0.35) brightness(1.05) hue-rotate(-150deg);
+}
+
+.m-ice {
+  fill: color-mix(in srgb, var(--daphne) 22%, transparent);
+  stroke: var(--daphne);
+  stroke-width: 2.5;
+}
+
+.m-ice-glint {
+  stroke: color-mix(in srgb, white 80%, var(--daphne));
+  stroke-width: 3;
+}
+
+.m-flake {
+  stroke: var(--daphne);
+  stroke-width: 2.5;
 }
 
 .m-hero {
