@@ -361,11 +361,7 @@ kbd {
   background: var(--panel);
 }
 
-/*
- * Les colonnes des routines et des tablatures, de même : sur l'image, le texte se lit sur une carte. Elles
- * gardent le flou en direct : elles montent à l'ouverture et les listes restent collées en haut, et l'image
- * floutée fixée à la fenêtre (plus bas) s'y décalerait.
- */
+/* Les colonnes des routines et des tablatures, de même : sur l'image, le texte se lit sur une carte. */
 :root[data-wallpaper] .page :is(.routines-index, .routines-detail, .routines-action, .tablib-index, .tablib-view) {
   padding: 18px 20px;
   border: 1px solid var(--line);
@@ -376,8 +372,16 @@ kbd {
 /*
  * Même verre, sans backdrop-filter dès que le fond flouté est prêt (Options.tsx) : l'image floutée une fois
  * pour toutes, fixée à la fenêtre comme celle de la page, sous le voile de la page et la teinte de la carte.
+ * Le flou en direct se recalculait à chaque image dès que quelque chose bougeait dans la carte (curseur d'une
+ * partition qui joue, barre d'une routine lancée) : jusqu'à 60 % d'un cœur pour la carte graphique.
  */
-:root[data-frost] :is(.home :is(.home-resume, .home-empty, .mascot, .home-block), .app > :not(.scrim), nav.rail) {
+:root[data-frost]
+  :is(
+    .home :is(.home-resume, .home-empty, .mascot, .home-block),
+    .app > :not(.scrim),
+    nav.rail,
+    .page :is(.routines-index, .routines-detail, .routines-action, .tablib-index, .tablib-view)
+  ) {
   --frost-veil: linear-gradient(color-mix(in srgb, var(--bg) 35%, transparent) 0 0);
   backdrop-filter: none;
   background:
@@ -399,4 +403,9 @@ kbd {
   border-radius: 20px;
   background: var(--panel-frost);
   backdrop-filter: blur(24px) saturate(1.2);
+}
+
+/* Sa colonne porte déjà l'image floutée : la teinte suffit, sans flou recalculé à chaque seconde qui passe. */
+:root[data-frost] .routine-run {
+  backdrop-filter: none;
 }

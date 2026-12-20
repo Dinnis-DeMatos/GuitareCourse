@@ -35,10 +35,10 @@
   padding: 0;
   border: 0;
   background: none;
-  color: var(--text-3);
-  font: 600 10px/1 var(--din);
+  color: var(--text-2);
+  font: 600 11.5px/1 var(--din);
   font-stretch: 82%;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   transition:
     background-color var(--quick),
@@ -304,9 +304,9 @@
   border-radius: 50%;
   background: var(--bg);
   color: var(--text-2);
-  font: 600 10.5px/1 var(--din);
+  font: 600 11.5px/1 var(--din);
   font-stretch: 82%;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   transition:
     background-color var(--quick),

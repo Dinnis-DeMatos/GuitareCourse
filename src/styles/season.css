@@ -39,8 +39,13 @@
   mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='22'%3E%3Cpath d='M0 2Q28 12 56 2' fill='none' stroke='%23000' stroke-width='1.3'/%3E%3C/svg%3E");
 }
 
-/* Rouge, vert, or à tour de rôle : décaler le fond d'une ampoule fait tourner les couleurs. */
+/*
+ * Rouge, vert, or à tour de rôle : la guirlande glisse d'une ampoule (56 px) à chaque pas. Les ampoules
+ * retombent à la même place, seules les couleurs tournent. Un déplacement (translate), et non un décalage
+ * du fond : la carte graphique s'en charge, sans recalculer la page à chaque image.
+ */
 :root[data-season='fetes'] body::after {
+  left: -168px;
   background: linear-gradient(90deg, var(--holly) 0 33.34%, var(--pine) 0 66.67%, var(--gold) 0) 0 0 / 168px 100%;
   mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='22'%3E%3Crect x='26.4' y='6.4' width='3.2' height='2.6'/%3E%3Cellipse cx='28' cy='13.2' rx='2.9' ry='4'/%3E%3C/svg%3E");
   animation: season-chase 4.8s steps(3) infinite;
@@ -48,60 +53,106 @@
 
 @keyframes season-chase {
   to {
-    background-position: 168px 0;
+    translate: 168px 0;
   }
 }
 
 /*
  * La neige, sur l'accueil (ailleurs, sur la barre de gauche, jamais sur la vidéo) : de gros flocons lents et de fins
  * grains plus rapides, qui tombent du haut et s'effacent avant le milieu de l'écran.
+ *
+ * Deux couches (<i>, index.html), chacune avec son fondu. Dedans, une grande toile de flocons (<b>) dessinée une
+ * seule fois, qui glisse d'un motif entier en boucle : un déplacement (translate) que la carte graphique fait seule.
+ * Animer la position du masque, comme avant, redessinait tout l'écran à chaque image.
  */
-:root[data-season='fetes']:has(.home, .intro, .shell) #root::before,
-:root[data-season='fetes']:has(.home, .intro, .shell) #root::after {
-  content: '';
+.snow {
+  display: none;
+}
+
+:root[data-season='fetes']:has(.home, .intro, .shell) .snow {
   position: fixed;
-  inset: 0;
+  inset: 0 0 auto;
   z-index: 101;
+  display: block;
+  height: 56vh;
+  overflow: hidden;
   pointer-events: none;
-  background: var(--snow);
-  mask-composite: intersect;
-  mask-repeat: repeat, no-repeat;
 }
 
 /* Hors de l'accueil, la neige continue sur la barre de navigation seulement (sa largeur dans nav.css). */
-:root[data-season='fetes']:not(:has(.home, .intro)) #root::before,
-:root[data-season='fetes']:not(:has(.home, .intro)) #root::after {
+:root[data-season='fetes']:not(:has(.home, .intro)) .snow {
   right: auto;
   width: 76px;
 }
 
-:root[data-season='fetes'] #root::before {
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='460' height='380'%3E%3Cg stroke='%23000' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='M209.0 203.5L209.0 219.5M202.1 207.5L215.9 215.5M202.1 215.5L215.9 207.5'/%3E%3Cpath d='M416.7 172.6L416.7 182.6M412.4 175.1L421.0 180.1M412.4 180.1L421.0 175.1'/%3E%3Cpath d='M91.3 186.3L91.3 202.3M84.4 190.3L98.2 198.3M84.4 198.3L98.2 190.3'/%3E%3Cpath d='M287.1 291.5L287.1 299.5M283.6 293.5L290.6 297.5M283.6 297.5L290.6 293.5'/%3E%3Cpath d='M49.9 293.5L49.9 309.5M43.0 297.5L56.8 305.5M43.0 305.5L56.8 297.5'/%3E%3Cpath d='M315.1 21.1L315.1 29.1M311.6 23.1L318.6 27.1M311.6 27.1L318.6 23.1'/%3E%3Cpath d='M442.2 353.3L442.2 361.3M438.7 355.3L445.7 359.3M438.7 359.3L445.7 355.3'/%3E%3C/g%3E%3C/svg%3E"), linear-gradient(#000 10%, transparent 55%);
-  mask-size: 460px 380px, 100% 100%;
+.snow i {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.snow b {
+  position: absolute;
+  inset: 0;
+  background: var(--snow);
+  mask-repeat: repeat;
+  will-change: translate;
+}
+
+/* Les gros flocons : le fondu s'arrête à 55 % de la fenêtre, comme avant (ici sur 56 % de hauteur). */
+.snow i:first-child {
+  mask-image: linear-gradient(#000 18%, transparent 98%);
+}
+
+.snow i:first-child b {
+  top: -1140px;
+  left: -460px;
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='460' height='380'%3E%3Cg stroke='%23000' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='M209.0 203.5L209.0 219.5M202.1 207.5L215.9 215.5M202.1 215.5L215.9 207.5'/%3E%3Cpath d='M416.7 172.6L416.7 182.6M412.4 175.1L421.0 180.1M412.4 180.1L421.0 175.1'/%3E%3Cpath d='M91.3 186.3L91.3 202.3M84.4 190.3L98.2 198.3M84.4 198.3L98.2 190.3'/%3E%3Cpath d='M287.1 291.5L287.1 299.5M283.6 293.5L290.6 297.5M283.6 297.5L290.6 293.5'/%3E%3Cpath d='M49.9 293.5L49.9 309.5M43.0 297.5L56.8 305.5M43.0 305.5L56.8 297.5'/%3E%3Cpath d='M315.1 21.1L315.1 29.1M311.6 23.1L318.6 27.1M311.6 27.1L318.6 23.1'/%3E%3Cpath d='M442.2 353.3L442.2 361.3M438.7 355.3L445.7 359.3M438.7 359.3L445.7 355.3'/%3E%3C/g%3E%3C/svg%3E");
+  mask-size: 460px 380px;
   animation: season-snow-big 38s linear infinite;
 }
 
-:root[data-season='fetes'] #root::after {
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='230' height='270'%3E%3Cg%3E%3Ccircle cx='12' cy='234' r='2.0'/%3E%3Ccircle cx='137' cy='208' r='1.1'/%3E%3Ccircle cx='76' cy='159' r='1.8'/%3E%3Ccircle cx='47' cy='65' r='1.0'/%3E%3Ccircle cx='69' cy='5' r='1.5'/%3E%3Ccircle cx='23' cy='176' r='1.5'/%3E%3Ccircle cx='211' cy='26' r='1.8'/%3E%3Ccircle cx='129' cy='32' r='1.2'/%3E%3Ccircle cx='7' cy='111' r='1.6'/%3E%3C/g%3E%3C/svg%3E"), linear-gradient(#000 5%, transparent 45%);
-  mask-size: 230px 270px, 100% 100%;
+/* Les fins grains : fondu jusqu'à 45 % de la fenêtre. */
+.snow i:last-child {
+  mask-image: linear-gradient(#000 9%, transparent 80%);
+}
+
+.snow i:last-child b {
+  top: -810px;
+  right: -230px;
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='230' height='270'%3E%3Cg%3E%3Ccircle cx='12' cy='234' r='2.0'/%3E%3Ccircle cx='137' cy='208' r='1.1'/%3E%3Ccircle cx='76' cy='159' r='1.8'/%3E%3Ccircle cx='47' cy='65' r='1.0'/%3E%3Ccircle cx='69' cy='5' r='1.5'/%3E%3Ccircle cx='23' cy='176' r='1.5'/%3E%3Ccircle cx='211' cy='26' r='1.8'/%3E%3Ccircle cx='129' cy='32' r='1.2'/%3E%3Ccircle cx='7' cy='111' r='1.6'/%3E%3C/g%3E%3C/svg%3E");
+  mask-size: 230px 270px;
   animation: season-snow-small 20s linear infinite;
 }
 
-@keyframes season-snow-big {
-  from {
-    mask-position: 0 0, 0 0;
+/*
+ * La neige et la guirlande s'arrêtent pendant une vidéo (elles forçaient la page à se recalculer à chaque image)
+ * et derrière le voile d'un outil, comme la mascotte (mascot-motion.css).
+ */
+:root[data-playing] .snow b,
+:root[data-playing] body::after,
+body:has(dialog[open], :popover-open) .snow b,
+body:has(dialog[open], :popover-open)::after {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snow b,
+  body::after {
+    animation: none !important;
   }
+}
+
+/* Un motif entier par tour (460 × 3 × 380, 230 × 3 × 270) : la boucle ne se voit pas. */
+@keyframes season-snow-big {
   to {
-    mask-position: 460px 1140px, 0 0;
+    translate: 460px 1140px;
   }
 }
 
 @keyframes season-snow-small {
-  from {
-    mask-position: 0 0, 0 0;
-  }
   to {
-    mask-position: -230px 810px, 0 0;
+    translate: -230px 810px;
   }
 }
 

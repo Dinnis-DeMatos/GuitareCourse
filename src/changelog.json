@@ -1,5 +1,14 @@
 [
   {
+    "version": "2.9.0",
+    "items": [
+      "Une application plus fluide : la neige et la guirlande des fêtes, l'esquisse de partition et la barre d'une routine demandent bien moins à l'ordinateur, et se mettent en pause pendant une vidéo ou derrière un outil ouvert.",
+      "Avec un fond d'écran, les colonnes des Routines et des Tablatures utilisent le même verre dépoli que l'accueil, calculé une seule fois : une partition qui joue ou une routine lancée ne font plus travailler la carte graphique.",
+      "Dans l'onglet Tablatures, un morceau en .gp et en .gpx tient sur une seule ligne ; deux boutons à côté du titre passent d'une version à l'autre.",
+      "Une interface plus lisible : les noms de la barre de gauche sont plus grands, les boutons de boucle indisponibles expliquent pourquoi, et la page Routines et le bloc-notes profitent mieux d'une grande fenêtre."
+    ]
+  },
+  {
     "version": "2.8.0",
     "items": [
       "L'onglet Tablatures retrouve aussi les partitions Guitar Pro rangées dans vos cours, à la suite de celles de votre dossier, sans les compter deux fois. Sous chaque titre : le cours et l'épisode d'où elle vient.",

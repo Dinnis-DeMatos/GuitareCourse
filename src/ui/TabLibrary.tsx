@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import type { CourseFolder } from '../courseTypes.ts'
 import { changeTabsDir, TABS_DIR_CHANGED } from '../desktop.ts'
 import type { Course } from '../lessons.ts'
-import { filterScores, listScores, scoreUrl, withCourseScores, type LibraryScore } from '../tabLibrary.ts'
+import { filterScores, groupScores, listScores, scoreUrl, withCourseScores, type LibraryScore } from '../tabLibrary.ts'
 import { Icon } from './Icon.tsx'
 import { ScoreSkeleton, ScoreView, type ScoreControls } from './ScoreView.tsx'
 
@@ -82,7 +82,11 @@ export function TabLibrary({
   const scores = withCourseScores(tree ? listScores(tree) : [], courses)
   // Sans dossier des tablatures lisible, la liste ne montre que les cours : on dit pourquoi au-dessus.
   const noFolder = library !== null && ('error' in library || tree === null)
-  const shown = filterScores(scores, query)
+  const shown = groupScores(filterScores(scores, query))
+  const pieces = groupScores(scores)
+  const urlOf = current && scoreUrl(current)
+  // Les autres versions (.gp, .gpx) de la partition ouverte, pour passer de l'une à l'autre au-dessus d'elle.
+  const versions = (current && pieces.find((group) => group.some((s) => scoreUrl(s) === urlOf))) || []
   // Le premier choix du dossier se fait ici ; en changer se fait dans les options (Profil).
   const chooseButton = changeTabsDir && (
     <button type="button" className="btn btn-solid" onClick={() => void changeTabsDir?.()}>
@@ -110,7 +114,10 @@ export function TabLibrary({
     >
       <div className="sheet-body">
         <div className="trainer-head">
-          <h2 id="tablib-title">Tablatures</h2>
+          <div>
+            <p className="sheet-kicker">Partitions</p>
+            <h2 id="tablib-title">Tablatures</h2>
+          </div>
         </div>
 
         {library === null ? (
@@ -145,7 +152,7 @@ export function TabLibrary({
               )}
               <label htmlFor="tablib-search" className="silk">
                 {/* Court, sur une ligne : d'où vient chaque tablature se lit déjà sous son titre. */}
-                Rechercher · {scores.length} tablature{scores.length > 1 ? 's' : ''}
+                Rechercher · {pieces.length} tablature{pieces.length > 1 ? 's' : ''}
               </label>
               <input
                 id="tablib-search"
@@ -160,29 +167,30 @@ export function TabLibrary({
                 <p className="tablib-lead">Aucune tablature ne correspond à « {query.trim()} ».</p>
               ) : (
                 <ul className="tab-list tablib-list">
-                  {shown.map((score) => (
-                    <li key={scoreUrl(score)}>
-                      <button
-                        type="button"
-                        aria-current={current && scoreUrl(current) === scoreUrl(score) ? 'true' : undefined}
-                        onClick={() => show(score)}
-                      >
-                        <span>
-                          <span className="tab-title">
-                            {score.file.title} <span className="tablib-ext">.{score.file.ext}</span>
-                          </span>
-                          {/* Pour une tablature de cours : le cours et l'épisode ; le chemin complet s'affiche au survol et au-dessus de la partition. */}
-                          {score.crumbs.length > 0 && (
-                            <span className="tablib-crumbs" title={score.crumbs.join(' / ')}>
-                              {score.course
-                                ? [score.course, episodes.get(score.file.path)].filter(Boolean).join(' — ')
-                                : score.crumbs.join(' / ')}
+                  {shown.map((group) => {
+                    const score = group[0]
+                    const opened = group.some((s) => scoreUrl(s) === urlOf)
+                    return (
+                      <li key={scoreUrl(score)}>
+                        <button type="button" aria-current={opened ? 'true' : undefined} onClick={() => opened || show(score)}>
+                          <span>
+                            <span className="tab-title">
+                              {score.file.title}{' '}
+                              <span className="tablib-ext">{group.map((s) => `.${s.file.ext}`).join(' · ')}</span>
                             </span>
-                          )}
-                        </span>
-                      </button>
-                    </li>
-                  ))}
+                            {/* Pour une tablature de cours : le cours et l'épisode ; le chemin complet s'affiche au survol et au-dessus de la partition. */}
+                            {score.crumbs.length > 0 && (
+                              <span className="tablib-crumbs" title={score.crumbs.join(' / ')}>
+                                {score.course
+                                  ? [score.course, episodes.get(score.file.path)].filter(Boolean).join(' — ')
+                                  : score.crumbs.join(' / ')}
+                              </span>
+                            )}
+                          </span>
+                        </button>
+                      </li>
+                    )
+                  })}
                 </ul>
               )}
             </div>
@@ -191,9 +199,27 @@ export function TabLibrary({
               {open && current ? (
                 <>
                   {current.crumbs.length > 0 && <p className="silk routines-total">{current.crumbs.join(' / ')}</p>}
-                  <h3 className="routines-title">
-                    {current.file.title} <span className="tablib-ext">.{current.file.ext}</span>
-                  </h3>
+                  <div className="tablib-head">
+                    <h3 className="routines-title">
+                      {current.file.title} <span className="tablib-ext">.{current.file.ext}</span>
+                    </h3>
+                    {/* Deux versions du morceau (tempo, arrangement…) : on passe de l'une à l'autre à côté du titre. */}
+                    {versions.length > 1 && (
+                      <div className="keys" role="group" aria-label="Version de la partition">
+                        {versions.map((version) => (
+                          <button
+                            key={scoreUrl(version)}
+                            type="button"
+                            className="sw"
+                            aria-pressed={scoreUrl(version) === urlOf}
+                            onClick={() => show(version)}
+                          >
+                            .{version.file.ext}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
                   <div className="tablib-score">
                     <ScoreView key={scoreUrl(current)} url={scoreUrl(current)} title={current.file.title} volume={volume} controlsRef={controls} back={null} />
                   </div>

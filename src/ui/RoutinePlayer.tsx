@@ -230,7 +230,7 @@ export function RoutinePlayer({ routine, active, onClose }: { routine: Routine; 
               </p>
             )}
             <div className="routine-bar" aria-hidden="true">
-              <span style={{ width: `${(elapsed / length) * 100}%` }} />
+              <span style={{ scale: `${elapsed / length} 1` }} />
             </div>
             {step.bpm && (
               <div className="metro-beats" aria-hidden="true">

@@ -921,7 +921,7 @@ button.chord-pick:hover {
 .routines-layout {
   display: grid;
   /* La liste juste assez large pour les noms, le contenu à sa taille de lecture, le reste pour lancer ou modifier. */
-  grid-template-columns: minmax(12rem, 16rem) minmax(18rem, 28rem) minmax(0, 1fr);
+  grid-template-columns: minmax(12rem, 16rem) minmax(18rem, 36rem) minmax(0, 1fr);
   align-items: start;
   gap: clamp(24px, 3vw, 48px);
 }
@@ -1013,16 +1013,26 @@ button.chord-pick:hover {
 }
 
 .routines-detail .routine-steps {
-  gap: 12px;
+  gap: 16px;
   margin-top: 20px;
   padding-top: 20px;
   border-top: 1px solid var(--line);
 }
 
-/* Les deux choix, en grand : lancer (la couleur de l'application), ou modifier (au trait). */
+/* Sur la page, les exercices se lisent de loin, la guitare à la main. */
+.routines-detail :is(.routine-time, .routine-steps b) {
+  font-size: 19px;
+}
+
+.routines-detail .routine-details {
+  font-size: 14px;
+}
+
+/* Les deux choix : lancer (la couleur de l'application), ou modifier (au trait), sans écraser le contenu. */
 .routines-choice {
   display: grid;
   gap: 12px;
+  max-width: 30rem;
 }
 
 .routines-choice button {
@@ -1202,11 +1212,13 @@ button.chord-pick:hover {
   background: var(--line);
 }
 
+/* Une barre pleine, réduite par scale : sa largeur changée quatre fois par seconde remettait la page en page à chaque image. */
 .routine-bar span {
   display: block;
   height: 100%;
   background: var(--text);
-  transition: width 0.25s linear;
+  transform-origin: left;
+  transition: scale 0.25s linear;
 }
 
 .routine-done {

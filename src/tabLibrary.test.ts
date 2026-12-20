@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { CourseFile, CourseFolder } from './courseTypes.ts'
-import { filterScores, listScores, scoreUrl, tabUrl, withCourseScores } from './tabLibrary.ts'
+import { filterScores, groupScores, listScores, scoreUrl, tabUrl, withCourseScores } from './tabLibrary.ts'
 
 const file = (title: string, ext: string, dir = ''): CourseFile => ({
   title,
@@ -24,6 +24,18 @@ describe('listScores', () => {
       ['Blues.gpx', []],
       ['Ballade.gpx', []],
       ['Été/Romance.gp', ['Été']],
+    ])
+  })
+})
+
+describe('groupScores', () => {
+  it('réunit le .gp et le .gpx du même nom dans le même dossier, pas ceux de dossiers différents', () => {
+    const scores = [...listScores(tree), { file: file('Blues', 'gp', 'Cours/'), crumbs: [], course: 'Cours' }]
+    expect(groupScores(scores).map((g) => g.map((s) => s.file.path))).toEqual([
+      ['Blues.gp', 'Blues.gpx'],
+      ['Ballade.gpx'],
+      ['Été/Romance.gp'],
+      ['Cours/Blues.gp'],
     ])
   })
 })

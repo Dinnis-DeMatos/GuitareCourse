@@ -13,6 +13,9 @@ export interface Sound {
   muted: boolean
 }
 
+/** Info-bulle des touches de boucle tant qu'il manque un bout du passage. */
+const NEED_REGION = "Placez d'abord le début (A) et la fin (B) de la boucle"
+
 /** « 03:12 » : les minutes sur deux chiffres, comme un compteur. */
 function clockTime(seconds: number): string {
   const text = formatTime(seconds)
@@ -159,7 +162,7 @@ export function Pedal({
               aria-pressed={loop.active && region}
               disabled={!region}
               onClick={onLoopToggle}
-              title="Activer ou arrêter la boucle (L)"
+              title={region ? 'Activer ou arrêter la boucle (L)' : NEED_REGION}
             >
               Boucler
             </button>
@@ -168,7 +171,7 @@ export function Pedal({
               className="sw"
               disabled={!region}
               onClick={onLoopKeep}
-              title="Garder ce passage comme repère, pour y revenir plus tard"
+              title={region ? 'Garder ce passage comme repère, pour y revenir plus tard' : NEED_REGION}
             >
               Garder
             </button>

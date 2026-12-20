@@ -119,10 +119,20 @@
   visibility: hidden;
 }
 
+/* Caché, il s'arrête aussi : ses boucles continuaient de faire travailler la page sous la partition. */
+.score-skeleton[data-gone] .skeleton-system,
+.score-skeleton[data-gone] .skeleton-system::after {
+  animation-play-state: paused;
+}
+
 .skeleton-system {
   --staff-ink: rgb(0 0 0 / 0.14);
+  --dot-ink: rgb(0 0 0 / 0.16);
   position: relative;
   height: 76px;
+  /* Le reflet, trois fois plus large que le système, ne déborde que de son halo. */
+  overflow: clip;
+  overflow-clip-margin: 6px;
   /* Six cordes, espacées de 15 px. */
   background: repeating-linear-gradient(to bottom, var(--staff-ink) 0 1px, transparent 1px 15px) 0 0 / 100% 76px no-repeat;
   /* Les systèmes se dévoilent l'un après l'autre, puis respirent doucement. */
@@ -140,27 +150,31 @@
     /* une barre de mesure tous les 25 % */
     repeating-linear-gradient(to right, var(--staff-ink) 0 1px, transparent 1px 25%),
     /* des chiffres : petits pavés posés sur les cordes, en quinconce */
-    radial-gradient(circle at 18% 22%, rgb(0 0 0 / 0.16) 0 5px, transparent 5.5px),
-    radial-gradient(circle at 31% 62%, rgb(0 0 0 / 0.16) 0 5px, transparent 5.5px),
-    radial-gradient(circle at 44% 42%, rgb(0 0 0 / 0.16) 0 5px, transparent 5.5px),
-    radial-gradient(circle at 57% 82%, rgb(0 0 0 / 0.16) 0 5px, transparent 5.5px),
-    radial-gradient(circle at 70% 22%, rgb(0 0 0 / 0.16) 0 5px, transparent 5.5px),
-    radial-gradient(circle at 83% 62%, rgb(0 0 0 / 0.16) 0 5px, transparent 5.5px),
-    radial-gradient(circle at 94% 42%, rgb(0 0 0 / 0.16) 0 5px, transparent 5.5px);
+    radial-gradient(circle at 18% 22%, var(--dot-ink) 0 5px, transparent 5.5px),
+    radial-gradient(circle at 31% 62%, var(--dot-ink) 0 5px, transparent 5.5px),
+    radial-gradient(circle at 44% 42%, var(--dot-ink) 0 5px, transparent 5.5px),
+    radial-gradient(circle at 57% 82%, var(--dot-ink) 0 5px, transparent 5.5px),
+    radial-gradient(circle at 70% 22%, var(--dot-ink) 0 5px, transparent 5.5px),
+    radial-gradient(circle at 83% 62%, var(--dot-ink) 0 5px, transparent 5.5px),
+    radial-gradient(circle at 94% 42%, var(--dot-ink) 0 5px, transparent 5.5px);
 }
 
-/* Le reflet qui balaie la tablature, dans la couleur de l'application. */
+/*
+ * Le reflet qui balaie la tablature, dans la couleur de l'application : une bande 2,5 fois plus large que le
+ * système, qui glisse (translate) d'un bord à l'autre. Décaler son fond redessinait le système à chaque image.
+ */
 .skeleton-system::after {
   content: '';
   position: absolute;
-  inset: -6px 0;
+  inset: -6px auto;
+  left: 0;
+  width: 250%;
   background: linear-gradient(
     100deg,
     transparent 30%,
     color-mix(in srgb, var(--finish) 22%, transparent) 50%,
     transparent 70%
   );
-  background-size: 250% 100%;
   animation: skeleton-sweep 1.4s ease-in-out calc(var(--system) * 0.12s) infinite;
 }
 
@@ -170,7 +184,7 @@
   top: 8px;
   left: 14px;
   width: 1ch;
-  color: rgb(0 0 0 / 0.2);
+  color: var(--tab-ink, rgb(0 0 0 / 0.2));
   font: 700 18px/20px var(--din);
   word-break: break-all;
 }
@@ -188,12 +202,13 @@
   }
 }
 
+/* Les positions de l'ancien fond (100 %, puis -50 %), en part de la largeur de la bande. */
 @keyframes skeleton-sweep {
   from {
-    background-position: 100% 0;
+    translate: -60% 0;
   }
   to {
-    background-position: -50% 0;
+    translate: 30% 0;
   }
 }
 
@@ -864,9 +879,10 @@
   background: var(--finish);
 }
 
+/* Pas encore utilisable : un contour en pointillé, comme une case à remplir, mais un texte qui reste lisible. */
 .sw:disabled {
+  border-style: dashed;
   color: var(--text-3);
-  opacity: 0.5;
 }
 
 .led {

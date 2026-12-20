@@ -807,13 +807,13 @@
 .lesson-has {
   display: inline-flex;
   margin-left: 6px;
-  vertical-align: -1px;
-  color: var(--text-3);
+  vertical-align: -2px;
+  color: var(--text-2);
 }
 
 .lesson-has .icon {
-  width: 11px;
-  height: 11px;
+  width: 14px;
+  height: 14px;
 }
 
 .lesson-row[data-current='true'] .lesson-marker,

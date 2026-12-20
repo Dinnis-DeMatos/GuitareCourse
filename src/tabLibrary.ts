@@ -34,6 +34,21 @@ export function listScores(folder: CourseFolder, crumbs: string[] = []): Library
   return [...own, ...folder.folders.flatMap((sub) => listScores(sub, [...crumbs, sub.name]))]
 }
 
+/**
+ * Les versions d'un même morceau réunies : un .gp et un .gpx de même nom, dans le même dossier, font une
+ * seule ligne de la liste. L'ordre est celui de la première version rencontrée.
+ */
+export function groupScores(scores: LibraryScore[]): LibraryScore[][] {
+  const groups = new Map<string, LibraryScore[]>()
+  for (const score of scores) {
+    const key = [score.course ?? '', ...score.crumbs, score.file.title].join('\u0000')
+    const group = groups.get(key)
+    if (group) group.push(score)
+    else groups.set(key, [score])
+  }
+  return [...groups.values()]
+}
+
 /** Texte comparable : sans accents ni majuscules. */
 export const fold = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
 

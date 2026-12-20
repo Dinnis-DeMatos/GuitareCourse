@@ -39,6 +39,15 @@
     border-top: 0;
     border-left: 1px solid var(--line);
     background: var(--panel);
+    /* Lu plus bas : les sections ont leur propre conteneur, cette requête-ci ne les atteint pas. */
+    --bench-side: 1;
+  }
+}
+
+/* À droite, toute la hauteur est là : les notes en prennent une bonne part plutôt que de laisser du vide. */
+@container style(--bench-side: 1) {
+  .bench .notepad textarea {
+    min-height: max(9.6em, 32vh);
   }
 }
 
@@ -766,6 +775,23 @@ button.link {
   border: 1px solid var(--line);
 }
 
+/* L'esquisse qui attend prend le fond de l'application : pas de grande feuille blanche en thème sombre. */
+.tablib-placeholder .score-skeleton {
+  --tab-ink: color-mix(in srgb, var(--text) 22%, transparent);
+  background: var(--panel);
+}
+
+.tablib-placeholder .skeleton-system {
+  --staff-ink: color-mix(in srgb, var(--text) 16%, transparent);
+  --dot-ink: color-mix(in srgb, var(--text) 20%, transparent);
+  /* Rien ne charge : l'esquisse se dévoile puis reste immobile, au lieu de faire travailler la page sans fin. */
+  animation-iteration-count: 1, 0;
+}
+
+.tablib-placeholder .skeleton-system::after {
+  display: none;
+}
+
 .tablib-placeholder-text {
   position: absolute;
   bottom: 24px;
@@ -774,15 +800,24 @@ button.link {
   translate: -50% 0;
   margin: 0;
   padding: 8px 14px;
-  background: #fff;
+  background: var(--panel);
   white-space: nowrap;
-  color: rgb(0 0 0 / 0.45);
+  color: var(--text-2);
   font: 600 15px/1 var(--din);
   text-align: center;
 }
 
 /* Le format du fichier : un .gp et un .gpx de même nom peuvent être deux versions différentes. */
+/* Le titre de la partition ouverte, et à sa droite le choix de la version quand il y en a deux. */
+.tablib-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 24px;
+}
+
 .tablib-ext {
   color: var(--text-2);
   font-weight: 500;
+  white-space: nowrap;
 }
