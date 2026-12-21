@@ -1,5 +1,14 @@
 [
   {
+    "version": "2.9.1",
+    "items": [
+      "Un plan du cours plus lisible : un titre sur deux lignes repart sous lui-même et non sous son numéro, les icônes de tablature et de backing track ne passent plus seules à la ligne, et les leçons sans numéro s'alignent sur les autres.",
+      "Les leçons terminées ont une coche plus discrète : seule la leçon en cours reste en couleur vive.",
+      "Dans les Routines, « Lancer » et « Modifier » prennent toute la largeur de leur carte, centrés à côté de la routine.",
+      "Avec un fond d'écran, la page Tablatures tient de nouveau dans la fenêtre au lieu de défiler en entier."
+    ]
+  },
+  {
     "version": "2.9.0",
     "items": [
       "Une application plus fluide : la neige et la guirlande des fêtes, l'esquisse de partition et la barre d'une routine demandent bien moins à l'ordinateur, et se mettent en pause pendant une vidéo ou derrière un outil ouvert.",

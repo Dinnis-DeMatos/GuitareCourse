@@ -1029,10 +1029,17 @@ button.chord-pick:hover {
 }
 
 /* Les deux choix : lancer (la couleur de l'application), ou modifier (au trait), sans écraser le contenu. */
+/* Le choix seul : centré en hauteur, à côté de la routine affichée. */
+.routines-action:has(> .routines-choice) {
+  display: grid;
+  align-self: stretch;
+  align-content: center;
+}
+
+/* L'un au-dessus de l'autre, sur toute la largeur de la carte, sans vide à droite. */
 .routines-choice {
   display: grid;
   gap: 12px;
-  max-width: 30rem;
 }
 
 .routines-choice button {

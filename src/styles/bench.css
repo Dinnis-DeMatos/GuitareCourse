@@ -765,6 +765,11 @@ button.link {
   min-height: 320px;
 }
 
+/* Sur le fond d'écran, la carte ajoute ses marges et sa bordure (base.css) : la page ne doit pas défiler pour autant. */
+:root[data-wallpaper] .tablib-score {
+  height: calc(100vh - 15rem - 2 * 18px - 2px);
+}
+
 /* Aucune tablature choisie : la consigne en gris, et la tablature esquissée qui attend dessous. */
 .tablib-waiting {
   color: var(--text-3);

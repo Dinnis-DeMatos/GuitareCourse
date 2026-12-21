@@ -609,9 +609,11 @@
   background: linear-gradient(90deg, var(--finish) 50%, var(--panel) 50%);
 }
 
+/* Terminée : une coche en retrait, pour que seule la leçon en cours soit pleinement orange. */
 [data-status='done'] > .note-btn .note {
-  border-color: var(--finish);
-  background: var(--finish);
+  border-color: color-mix(in srgb, var(--finish) 45%, var(--bg));
+  background: color-mix(in srgb, var(--finish) 22%, var(--bg));
+  color: var(--finish);
 }
 
 [data-status='done'] > .note-btn .note .icon {
@@ -803,6 +805,27 @@
   font-weight: 600;
 }
 
+/*
+ * Dans une liste où des leçons ont leur lettre, la place de la lettre est gardée pour toutes (« Introduction »
+ * s'aligne sur les titres), et un titre sur deux lignes repart sous lui-même, pas sous sa lettre.
+ */
+.branch:has(> li .lesson-marker) > li > :is(.lesson, .part-head) > .lesson-title {
+  padding-left: calc(1.4em + 6px);
+}
+
+.branch > li > :is(.lesson, .part-head) > .lesson-title:has(> .lesson-marker) {
+  text-indent: calc(-1.4em - 6px);
+}
+
+.lesson-marker,
+.lesson-tail {
+  text-indent: 0;
+}
+
+.lesson-tail {
+  white-space: nowrap;
+}
+
 /* Tablature, backing track : de petites icônes après le titre, plutôt que des étiquettes. */
 .lesson-has {
   display: inline-flex;
@@ -860,8 +883,8 @@
 }
 
 .part-head[data-done] .part-node {
-  border-color: var(--finish);
-  background: var(--finish);
+  border-color: color-mix(in srgb, var(--finish) 45%, var(--bg));
+  background: color-mix(in srgb, var(--finish) 22%, var(--bg));
 }
 
 .part-head .lesson-title {

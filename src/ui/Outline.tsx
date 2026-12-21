@@ -68,6 +68,8 @@ export function LessonRow({
   const { tabs, backingTracks } = resourceSummary(lesson)
   const tabsLabel = `${tabs} tablature${tabs > 1 ? 's' : ''}`
   const backingLabel = `${backingTracks} backing track${backingTracks > 1 ? 's' : ''}`
+  // Le dernier mot reste avec les icônes : elles ne passent jamais seules à la ligne.
+  const cut = lesson.title.lastIndexOf(' ') + 1
 
   return (
     <li
@@ -101,17 +103,20 @@ export function LessonRow({
               {marker}
             </span>
           )}
-          {lesson.title}
-          {compact && tabs > 0 && (
-            <span className="lesson-has" title={tabsLabel} aria-label={tabsLabel}>
-              <Icon name="note" />
-            </span>
-          )}
-          {compact && backingTracks > 0 && (
-            <span className="lesson-has" title={backingLabel} aria-label={backingLabel}>
-              <Icon name="volume" />
-            </span>
-          )}
+          {lesson.title.slice(0, cut)}
+          <span className="lesson-tail">
+            {lesson.title.slice(cut)}
+            {compact && tabs > 0 && (
+              <span className="lesson-has" title={tabsLabel} aria-label={tabsLabel}>
+                <Icon name="note" />
+              </span>
+            )}
+            {compact && backingTracks > 0 && (
+              <span className="lesson-has" title={backingLabel} aria-label={backingLabel}>
+                <Icon name="volume" />
+              </span>
+            )}
+          </span>
         </span>
         {showContext && !marker && <span className="lesson-context">{lesson.context}</span>}
         {!compact && (tabs > 0 || backingTracks > 0) && (
