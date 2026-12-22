@@ -35,10 +35,11 @@ const css = (color: string) => `#${color.slice(3)}${color.slice(1, 3)}`
 const PICK = 'M12 22.6c-2 0-9.6-10.4-9.6-15C2.4 3.7 6.4 1.6 12 1.6s9.6 2.1 9.6 6c0 4.6-7.6 15-9.6 15Z'
 
 /**
- * Page de la fenêtre ; `window.progress(pourcentage)` la fait avancer, `window.installing()` passe à
- * l'installation. `finish` : la couleur choisie dans l'application (#RRGGBB).
+ * Page de la fenêtre, d'abord pendant la recherche d'une mise à jour. `download(version)` passe au
+ * téléchargement, `progress(pourcentage)` le fait avancer, `installing()` passe à l'installation ; la promesse
+ * `later` s'achève au clic sur « Plus tard ». `finish` : la couleur choisie dans l'application (#RRGGBB).
  */
-export function splashPage(version: string, theme: Theme, finish?: string): string {
+export function splashPage(theme: Theme, finish?: string): string {
   const c = palette(theme, finish)
   const strings = Array.from({ length: 6 }, (_, i) => `<i style="--i:${i}"></i>`).join('')
   return `<!doctype html>
@@ -72,19 +73,26 @@ export function splashPage(version: string, theme: Theme, finish?: string): stri
   .played i { background: var(--finish); }
   .cursor { position: absolute; left: calc(var(--p, 0) * 100%); top: -4px; bottom: -4px; width: 2px; background: var(--text); }
   .played, .cursor { transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
-  footer { color: var(--text-3); font-size: 12px; }
-  /* L'installation : les cordes restent pleines, la tête de lecture va et vient. */
-  .installing .percent { display: none; }
-  .installing .cursor { transition: none; animation: sweep 1.6s cubic-bezier(0.65, 0, 0.35, 1) infinite alternate; }
+  footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 28px; color: var(--text-3); font-size: 12px; }
+  button {
+    padding: 6px 14px; border: 1px solid var(--line-strong); border-radius: 999px; background: none; color: var(--text);
+    font: inherit; font-weight: 600; font-stretch: 87.5%; white-space: nowrap; cursor: pointer; -webkit-app-region: no-drag;
+  }
+  button:hover { border-color: var(--text); }
+  button:focus-visible { outline: 2px solid var(--finish); outline-offset: 2px; }
+  .installing button { display: none; }
+  /* Recherche et installation, d'une durée inconnue : la tête de lecture va et vient. */
+  .waiting .percent { display: none; }
+  .waiting .cursor { transition: none; animation: sweep 1.6s cubic-bezier(0.65, 0, 0.35, 1) infinite alternate; }
   @keyframes sweep { from { left: 0; } to { left: calc(100% - 2px); } }
-  @media (prefers-reduced-motion: reduce) { .played, .cursor { transition: none; } .installing .cursor { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .played, .cursor { transition: none; } .waiting .cursor { animation: none; } }
 </style>
-<body>
+<body class="waiting">
 <main>
   <header>
     <div>
       <p class="kicker"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="${PICK}"/></svg><span id="kicker">Mise à jour</span></p>
-      <h1>Version ${version}</h1>
+      <h1 id="title">GuitareCourse</h1>
     </div>
     <p class="percent" role="status"><b id="n">0</b><span> %</span></p>
   </header>
@@ -93,16 +101,22 @@ export function splashPage(version: string, theme: Theme, finish?: string): stri
     <div class="played">${strings}</div>
     <div class="cursor"></div>
   </div>
-  <footer id="footer" role="status">Téléchargement… L'application redémarre d'elle-même une fois à jour.</footer>
+  <footer><span id="footer" role="status">Recherche d'une mise à jour…</span><button type="button" id="later">Plus tard</button></footer>
 </main>
   <script>
+    const later = new Promise((resolve) => document.getElementById('later').addEventListener('click', () => resolve(null)))
+    window.download = (version) => {
+      document.body.classList.remove('waiting')
+      document.getElementById('title').textContent = 'Version ' + version
+      document.getElementById('footer').textContent = "Téléchargement… L'application redémarre une fois à jour."
+    }
     window.progress = (percent) => {
       document.getElementById('staff').style.setProperty('--p', percent / 100)
       document.getElementById('n').textContent = Math.round(percent)
     }
     window.installing = () => {
       window.progress(100)
-      document.body.classList.add('installing')
+      document.body.classList.add('waiting', 'installing')
       document.getElementById('kicker').textContent = 'Installation'
       document.getElementById('footer').textContent = "Mise à jour en cours… L'application va se relancer."
     }

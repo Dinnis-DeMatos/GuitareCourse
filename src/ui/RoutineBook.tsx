@@ -182,11 +182,14 @@ function Editor({
  */
 export function RoutineBook({
   open,
+  start = null,
   practice,
   onStart,
   onStop,
 }: {
   open: boolean
+  /** La routine à montrer (trouvée par la recherche, mais sans exercice à lancer). */
+  start?: Routine | null
   /** La routine lancée, et quand : la relancer repart de zéro. Elle se joue à droite, à la place de sa fiche. */
   practice: { routine: Routine; started: number } | null
   onStart: (routine: Routine) => void
@@ -198,6 +201,14 @@ export function RoutineBook({
   const [busy, setBusy] = useState<Busy>(null)
   const [query, setQuery] = useState('')
   const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [shownStart, setShownStart] = useState<Routine | null>(null)
+  if (start !== shownStart) {
+    setShownStart(start)
+    if (start) {
+      setSelectedId(start.id)
+      setQuery('')
+    }
+  }
 
   // Relue à chaque arrivée sur la page.
   useEffect(() => {
@@ -246,9 +257,8 @@ export function RoutineBook({
     void write(draft.id, {
       ...rest,
       name: draft.name.trim() || 'Sans titre',
-      steps: draft.steps
-        .map((s) => ({ name: s.name.trim(), minutes: clampMinutes(s.minutes), ...(s.bpm ? { bpm: clampBpm(s.bpm) } : {}), details: s.details.trim() }))
-        .filter((s) => s.name !== '' || s.details !== ''),
+      // Tous les exercices affichés, même sans nom (« Sans titre ») : la croix sert à en retirer un.
+      steps: draft.steps.map((s) => ({ name: s.name.trim(), minutes: clampMinutes(s.minutes), ...(s.bpm ? { bpm: clampBpm(s.bpm) } : {}), details: s.details.trim() })),
     })
   }
 

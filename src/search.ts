@@ -1,7 +1,7 @@
 import type { AnnotationsMap, Bookmark, ChordProgression } from './courseTypes.ts'
 import type { Course, Lesson } from './lessons.ts'
 import { filterRoutines, type Routine } from './routines.ts'
-import { filterScores, fold, matchesWords, scoreUrl, wordsOf, type LibraryScore } from './tabLibrary.ts'
+import { filterScores, fold, groupScores, matchesWords, scoreUrl, wordsOf, type LibraryScore } from './tabLibrary.ts'
 import { filterTones, type Tone } from './tones.ts'
 
 // Recherche dans toute l'application : leçons, notes, repères, puis ce qu'on a rangé dans les outils.
@@ -69,11 +69,14 @@ export function search(sources: SearchSources, query: string): SearchHit[] {
       hits.push({ key: 'c:' + progression.id, title: progression.name || 'Suite sans nom', detail: progression.chords.join(' '), target: { kind: 'chords', progression } })
   }
   for (const routine of filterRoutines(sources.routines ?? [], query))
-    hits.push({ key: 'r:' + routine.id, title: routine.name, detail: routine.steps.map((s) => s.name).join(' · '), target: { kind: 'routine', routine } })
+    hits.push({ key: 'r:' + routine.id, title: routine.name, detail: routine.steps.map((s) => s.name || 'Sans titre').join(' · '), target: { kind: 'routine', routine } })
   for (const tone of filterTones(sources.tones ?? [], query))
     hits.push({ key: 's:' + tone.id, title: tone.name, detail: [tone.artist, tone.amp].filter(Boolean).join(' · '), target: { kind: 'tone', tone } })
-  for (const score of filterScores(sources.scores ?? [], query))
-    hits.push({ key: 't:' + scoreUrl(score), title: `${score.file.title} .${score.file.ext}`, detail: score.crumbs.join(' / ') || 'Tablatures', target: { kind: 'tab', score } })
+  for (const versions of groupScores(filterScores(sources.scores ?? [], query))) {
+    const score = versions[0]
+    const formats = versions.map((v) => `.${v.file.ext}`).join(' · ')
+    hits.push({ key: 't:' + scoreUrl(score), title: `${score.file.title} ${formats}`, detail: score.crumbs.join(' / ') || 'Tablatures', target: { kind: 'tab', score } })
+  }
 
   return hits
 }

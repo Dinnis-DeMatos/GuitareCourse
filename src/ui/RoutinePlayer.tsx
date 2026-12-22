@@ -1,10 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { isTypingTarget } from '../shortcuts.ts'
 import { formatClock, formatMinutes, stepInfo, type Routine } from '../routines.ts'
 import { createStopwatch } from '../stopwatch.ts'
 import { PRACTICE_EVENT } from '../streak.ts'
 import { Icon } from './Icon.tsx'
-import { onMetronomeBeat, restartMetronome, stopMetronome, useMetronome } from './Metronome.tsx'
+import { holdMetronome, onMetronomeBeat, restartMetronome, stopMetronome, useMetronome } from './Metronome.tsx'
 
 /** Deux notes montantes (La, Mi) : la fin d'un exercice, qu'on entend par-dessus la guitare. */
 function chime(volume: number) {
@@ -46,9 +46,28 @@ export function RoutinePlayer({ routine, active, onClose }: { routine: Routine; 
   const [, tick] = useState(0)
   // Change à chaque départ demandé : rejouer le même exercice relance son décompte.
   const [take, setTake] = useState(0)
+  // La routine finie n'a pas pu être notée pour le parcours.
+  const [unsaved, setUnsaved] = useState(false)
   const steps = routine.steps
   const step = steps[index]
   const length = step.minutes * 60_000
+  const total = steps.reduce((sum, s) => sum + s.minutes, 0)
+
+  /** Note la routine finie pour le parcours de l'accueil. */
+  const record = useCallback(async () => {
+    setUnsaved(false)
+    try {
+      const response = await fetch('/api/routine-runs', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: routine.name, minutes: total }),
+      })
+      if (!response.ok) throw new Error(`HTTP ${response.status}`)
+      window.dispatchEvent(new Event(PRACTICE_EVENT))
+    } catch {
+      setUnsaved(true)
+    }
+  }, [routine.name, total])
 
   // Décompte : une mesure de métronome au tempo de l'exercice, et l'exercice part sur le premier temps
   // suivant ; sans tempo, trois secondes. À chaque exercice, et à chaque reprise après une pause.
@@ -62,13 +81,15 @@ export function RoutinePlayer({ routine, active, onClose }: { routine: Routine; 
     if (step.bpm) {
       const total = metronome.current.beats
       let heard = 0
-      const off = onMetronomeBeat(() => {
+      restartMetronome(step.bpm)
+      const off = onMetronomeBeat((beat) => {
+        // Arrêté depuis sa fenêtre : plus aucun temps ne viendrait finir le décompte.
+        if (beat === null) return setPhase('pause')
         heard++
         if (heard <= total) return setCount(heard)
         off()
         go()
       })
-      restartMetronome(step.bpm)
       return off
     }
     stopMetronome()
@@ -88,6 +109,9 @@ export function RoutinePlayer({ routine, active, onClose }: { routine: Routine; 
     if (phase === 'pause' || phase === 'done') stopMetronome()
   }, [phase])
   useEffect(() => stopMetronome, [])
+  useEffect(() => {
+    if (step.bpm && (phase === 'count' || phase === 'run')) return holdMetronome()
+  }, [phase, step.bpm])
 
   useEffect(() => {
     if (phase !== 'run') return
@@ -98,21 +122,14 @@ export function RoutinePlayer({ routine, active, onClose }: { routine: Routine; 
       if (index === steps.length - 1) {
         stopwatch.stop()
         setPhase('done')
-        // Pour le parcours de l'accueil ; un échec n'empêche pas de finir la séance.
-        void fetch('/api/routine-runs', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ name: routine.name, minutes: steps.reduce((sum, s) => sum + s.minutes, 0) }),
-        })
-          .then(() => window.dispatchEvent(new Event(PRACTICE_EVENT)))
-          .catch(() => {})
+        void record()
       } else {
         setIndex(index + 1)
         setPhase('count')
       }
     }, 250)
     return () => clearInterval(timer)
-  }, [phase, index, length, steps, routine.name, stopwatch])
+  }, [phase, index, length, steps, record, stopwatch])
 
   const toggle = () => {
     if (phase === 'pause') return setPhase('count')
@@ -166,7 +183,6 @@ export function RoutinePlayer({ routine, active, onClose }: { routine: Routine; 
   const elapsed = Math.min(stopwatch.read(), length)
   const left = steps.slice(index + 1).reduce((sum, s) => sum + s.minutes, 0) * 60_000 + length - elapsed
   const next = steps[index + 1]
-  const total = steps.reduce((sum, s) => sum + s.minutes, 0)
 
   return (
     <section
@@ -190,7 +206,17 @@ export function RoutinePlayer({ routine, active, onClose }: { routine: Routine; 
           <div className="routine-done" role="status">
             <p className="player-name">Routine terminée</p>
             <p className="routine-player-info">{formatMinutes(total)} d'entraînement. Bravo !</p>
+            {unsaved && (
+              <p className="routine-player-info">
+                <b>Elle n'a pas pu être enregistrée</b> : elle manquera dans votre parcours.
+              </p>
+            )}
             <div className="player-controls">
+              {unsaved && (
+                <button type="button" className="btn" onClick={() => void record()}>
+                  Réessayer l'enregistrement
+                </button>
+              )}
               <button type="button" className="btn" onClick={restart}>
                 Recommencer
               </button>

@@ -1,5 +1,17 @@
 [
   {
+    "version": "2.10.0",
+    "items": [
+      "Vos données mieux protégées : les derniers mots d'une note sont gardés quand on ferme l'application, une sauvegarde restaurée n'est plus modifiée par la leçon ouverte et retrouve les vidéos déplacées entre-temps.",
+      "Au démarrage, une petite fenêtre s'affiche si la recherche d'une mise à jour prend du temps, et « Plus tard » ouvre l'application sans attendre.",
+      "Sans le disque des cours, l'application s'ouvre quand même : les outils restent utilisables. Un dossier que Windows interdit de lire ne cache plus tout le cours.",
+      "Les raccourcis de la vidéo répondent après un réglage du volume, et n'agissent plus derrière un outil ouvert. Ctrl+K ouvre la recherche de partout, même en plein écran.",
+      "Dans une routine, fermer la fenêtre du métronome ne coupe plus le clic. Espace lance ou arrête le métronome dès l'ouverture de sa fenêtre.",
+      "La recherche ne montre qu'une fois une tablature fournie en .gp et en .gpx.",
+      "Le lecteur d'accords a pris l'allure des autres fenêtres, et le guide est à jour."
+    ]
+  },
+  {
     "version": "2.9.1",
     "items": [
       "Un plan du cours plus lisible : un titre sur deux lignes repart sous lui-même et non sous son numéro, les icônes de tablature et de backing track ne passent plus seules à la ligne, et les leçons sans numéro s'alignent sur les autres.",

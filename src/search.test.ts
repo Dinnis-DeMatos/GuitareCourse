@@ -32,6 +32,11 @@ describe('search', () => {
     expect(kinds('d7')).toEqual(['chords'])
   })
 
+  it("ne montre qu'une fois un morceau fourni en .gp et en .gpx", () => {
+    const score = (ext: string) => ({ file: { title: 'Riff', ext, kind: 'tab' as const, path: `Riff.${ext}`, size: 1 }, crumbs: [] })
+    expect(search({ ...sources, scores: [score('gp'), score('gpx')] }, 'riff').map((hit) => hit.title)).toEqual(['Riff .gp · .gpx'])
+  })
+
   it('exige chaque mot', () => {
     expect(kinds('vibrato rock')).toEqual(['lesson'])
     expect(kinds('vibrato jazz')).toEqual([])

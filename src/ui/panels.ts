@@ -33,6 +33,19 @@ export function replacePanels(open: () => void) {
 }
 
 /**
+ * Comme `replacePanels`, au clavier et de n'importe où : ferme d'abord ce qui cacherait la fenêtre et lui
+ * prendrait la saisie (menu ouvert, fenêtre bloquante comme le lecteur d'accords, plein écran).
+ */
+export async function replaceAll(open: () => void) {
+  document.querySelectorAll<HTMLElement>(':popover-open').forEach((menu) => menu.hidePopover())
+  const modal = document.querySelector<HTMLDialogElement>('dialog:modal')
+  if (modal) requestClose(modal)
+  if (modal?.open) return
+  if (document.fullscreenElement) await document.exitFullscreen().catch(() => undefined)
+  replacePanels(open)
+}
+
+/**
  * Échap ferme la fenêtre d'outil la plus récente. Une fenêtre qui gère déjà Échap (preventDefault), un
  * menu ouvert par-dessus (roue des outils, profil) ou un champ en cours de saisie dans un menu passent avant.
  */

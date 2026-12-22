@@ -103,8 +103,8 @@ async function startServer(coursesDir: string): Promise<string> {
     })
   })
   // Toujours le même port, boucle locale seulement : la fenêtre range ses réglages (couleur, volumes,
-  // métronome, manche…) par adresse, et un autre port les lui ferait oublier. S'il est pris par un autre
-  // programme, on en prend un libre, retenu pour les lancements suivants.
+  // métronome, manche…) par adresse. S'il est pris par un autre programme, on en prend un libre, retenu pour
+  // les lancements suivants, et les réglages suivent.
   const listen = (port: number) =>
     new Promise<number>((resolve, reject) => {
       server!.once('error', reject)
@@ -113,46 +113,94 @@ async function startServer(coursesDir: string): Promise<string> {
         resolve((server!.address() as AddressInfo).port)
       })
     })
-  const port = await (settings.port ? listen(settings.port).catch(() => listen(0)) : listen(0))
-  if (port !== settings.port) {
+  const before = settings.port
+  const port = await (before ? listen(before).catch(() => listen(0)) : listen(0))
+  if (port !== before) {
+    if (before) await moveStorage(address(before), address(port))
     settings.port = port
     saveSettings()
   }
-  return `http://127.0.0.1:${port}`
+  return address(port)
+}
+
+const address = (port: number) => `http://127.0.0.1:${port}`
+
+/**
+ * Recopie les réglages de la page d'une adresse à l'autre. Une fenêtre cachée ouvre les deux adresses sur une
+ * page vide servie d'ici : rien n'est demandé au programme qui occupe l'ancien port.
+ */
+async function moveStorage(from: string, to: string) {
+  const { protocol } = session.defaultSession
+  const helper = new BrowserWindow({ show: false, webPreferences: { sandbox: true } })
+  protocol.handle('http', () => new Response('<!doctype html>', { headers: { 'Content-Type': 'text/html' } }))
+  try {
+    await helper.loadURL(from)
+    const saved: string = await helper.webContents.executeJavaScript('JSON.stringify(localStorage)')
+    await helper.loadURL(to)
+    await helper.webContents.executeJavaScript(`void Object.assign(localStorage, ${saved})`)
+  } catch (error) {
+    console.error('[guitarecourse] réglages de la fenêtre non repris :', error)
+  } finally {
+    protocol.unhandle('http')
+    destroyLater(helper)
+  }
+}
+
+/** Ferme une fenêtre une fois la suivante créée : sans aucune fenêtre, l'application quitterait. */
+function destroyLater(win: BrowserWindow) {
+  if (win.isDestroyed()) return
+  win.hide()
+  app.once('browser-window-created', () => win.destroy())
 }
 
 /**
  * Au démarrage : si une version plus récente est publiée, elle est téléchargée et installée avant
  * d'ouvrir l'application, qui se relance d'elle-même à jour. Renvoie vrai si l'installation est lancée.
- * Hors ligne, sans réponse rapide de GitHub ou en cas d'échec, l'application démarre normalement.
+ * Hors ligne, sans réponse rapide de GitHub, en cas d'échec ou sur « Plus tard », l'application démarre
+ * normalement.
  */
 async function updateBeforeStart(): Promise<boolean> {
   if (!app.isPackaged) return false
   autoUpdater.autoDownload = false
-  const tooSlow = new Promise<null>((resolve) => setTimeout(resolve, 8000, null))
-  const check = await Promise.race([autoUpdater.checkForUpdates(), tooSlow]).catch(() => null)
-  if (!check?.isUpdateAvailable) return false
-
+  // « Plus tard » laisse finir le téléchargement : il sert au prochain démarrage, pas à la fermeture.
+  autoUpdater.autoInstallOnAppQuit = false
   const theme = settings.theme ?? 'dark'
+
+  let skip = () => {}
+  const skipped = new Promise<null>((resolve) => {
+    skip = () => resolve(null)
+  })
+  let opening: Promise<BrowserWindow> | undefined
+  const openSplash = () =>
+    (opening ??= (async () => {
+      // Transparente : la page dessine une fenêtre aux coins arrondis, comme celles de l'application.
+      const splash = new BrowserWindow({ ...SPLASH_SIZE, frame: false, transparent: true, resizable: false, show: false })
+      await splash.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(splashPage(theme, settings.finish))}`)
+      splash.webContents.executeJavaScript('later').then(skip, () => undefined)
+      splash.show()
+      return splash
+    })())
+  const startWithout = async () => {
+    if (opening) destroyLater(await opening)
+    return false
+  }
+
+  // GitHub répond d'habitude tout de suite ; s'il tarde, la fenêtre dit ce qu'on attend.
+  const slow = setTimeout(() => void openSplash(), 1500)
+  const tooSlow = new Promise<null>((resolve) => setTimeout(resolve, 8000, null))
+  const check = await Promise.race([autoUpdater.checkForUpdates(), tooSlow, skipped]).catch(() => null)
+  clearTimeout(slow)
+  if (!check?.isUpdateAvailable) return startWithout()
+
   const version = check.updateInfo.version
-  // Transparente : la page dessine une fenêtre aux coins arrondis, comme celles de l'application.
-  const splash = new BrowserWindow({ ...SPLASH_SIZE, frame: false, transparent: true, resizable: false, show: false })
-  const page = splashPage(version, theme, settings.finish)
-  await splash.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(page)}`)
-  splash.show()
+  const splash = await openSplash()
+  void splash.webContents.executeJavaScript(`download(${JSON.stringify(version)})`)
   autoUpdater.on('download-progress', ({ percent }) => {
     if (splash.isDestroyed()) return
     splash.setProgressBar(percent / 100)
     void splash.webContents.executeJavaScript(`progress(${Number(percent)})`)
   })
-  try {
-    await autoUpdater.downloadUpdate()
-  } catch {
-    // Fermée seulement une fois la fenêtre principale créée : sans aucune fenêtre, l'application quitterait.
-    splash.hide()
-    app.once('browser-window-created', () => splash.destroy())
-    return false
-  }
+  if (!(await Promise.race([autoUpdater.downloadUpdate(), skipped]).catch(() => null))) return startWithout()
   // L'application se ferme pour s'installer : une fenêtre Windows identique prend le relais à la même place,
   // jusqu'à l'ouverture de la nouvelle version (createWindow). Sans elle (PowerShell absent…), on installe quand même.
   void splash.webContents.executeJavaScript('installing()')
@@ -201,12 +249,20 @@ function isMaximized(win: BrowserWindow): boolean {
   return bounds.width >= area.width && bounds.height >= area.height
 }
 
+/**
+ * Enregistre ce que la page a encore en attente (notes, position, séance du manche), en 3 s au plus : sans
+ * cela, le service local s'arrête avec l'application avant de l'avoir reçu.
+ */
+async function saveBeforeClose(page: Electron.WebContents) {
+  const timeout = new Promise((resolve) => setTimeout(resolve, 3000))
+  await Promise.race([page.executeJavaScript('window.saveBeforeClose?.()', true), timeout]).catch(() => undefined)
+}
+
 async function createWindow() {
   let root = DEV_URL
   if (!root) {
-    const coursesDir = await chooseCoursesDir()
-    if (!coursesDir) return app.quit()
-    root = await startServer(coursesDir)
+    // Aucun dossier choisi (disque débranché…) : l'accueil le dit et propose de le choisir, les outils servent.
+    root = await startServer((await chooseCoursesDir()) ?? settings.coursesDir ?? DEFAULT_COURSES_DIR)
   }
   const win = new BrowserWindow({
     width: 1400,
@@ -231,20 +287,14 @@ async function createWindow() {
     rmSync(INSTALLING, { force: true })
     rmSync(`${INSTALLING}.ps1`, { force: true })
   })
-  // Avant de fermer, la séance d'exercice en cours est enregistrée (3 s d'attente au plus) : sans cela, le
-  // service local s'arrête avec l'application avant d'avoir reçu la séance.
-  let sessionSaved = false
+  let saved = false
   win.on('close', (event) => {
     settings.window = { ...win.getNormalBounds(), maximized: isMaximized(win) }
     saveSettings()
-    if (sessionSaved) return
+    if (saved) return
     event.preventDefault()
-    sessionSaved = true
-    const save = win.webContents.executeJavaScript('window.saveTrainerSession?.()', true)
-    const timeout = new Promise((resolve) => setTimeout(resolve, 3000))
-    void Promise.race([save, timeout])
-      .catch(() => undefined)
-      .finally(() => win.close())
+    saved = true
+    void saveBeforeClose(win.webContents).finally(() => win.close())
   })
 
   // Les liens externes s'ouvrent dans le navigateur par défaut ; la fenêtre ne quitte jamais l'application.
@@ -298,8 +348,9 @@ if (!app.requestSingleInstanceLock()) {
     previousVersion = null
     return previous
   })
-  ipcMain.handle('choose-courses-dir', async () => {
+  ipcMain.handle('choose-courses-dir', async (event) => {
     if (!(await pickCoursesDir('Choisissez le dossier de votre cours de guitare'))) return
+    await saveBeforeClose(event.sender)
     app.relaunch()
     app.exit(0)
   })

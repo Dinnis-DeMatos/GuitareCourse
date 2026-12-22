@@ -43,8 +43,8 @@ const renameKeys = <T>(all: Record<string, T>, moves: Map<string, string>) =>
 
 /**
  * Rattache progression, favoris, notes et repères aux vidéos renommées ou déplacées (voir `findMoves`),
- * puis retient la taille des vidéos présentes. Celle d'une vidéo disparue est gardée tant qu'elle a des
- * données : un dossier débranché un moment les retrouvera à son retour.
+ * puis retient la taille des vidéos présentes. Celle d'une vidéo disparue est gardée : un dossier débranché
+ * un moment retrouvera ses données à son retour, et une sauvegarde d'avant un renommage saura les rattacher.
  */
 export async function relinkMoved(
   course: CourseFolder,
@@ -69,9 +69,7 @@ export async function relinkMoved(
     await updateJson<AnnotationsMap>(annotationsFile, {}, (all) => renameKeys(all, moves))
   }
 
-  // Les vidéos présentes, plus les disparues qui ont encore des données à leur rendre.
-  const gone = Object.entries(sizes).filter(([p]) => !videos.has(p) && keys.has(p) && !moves.has(p))
-  const next: SizeMap = { ...Object.fromEntries(gone), ...Object.fromEntries(videos) }
+  const next: SizeMap = { ...sizes, ...Object.fromEntries(videos) }
   if (JSON.stringify(Object.entries(next).sort()) !== JSON.stringify(Object.entries(sizes).sort())) {
     await updateJson<SizeMap>(sizesFile, {}, () => next)
   }

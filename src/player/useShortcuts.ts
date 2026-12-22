@@ -28,13 +28,23 @@ export function useShortcuts(perform: (action: ShortcutAction) => void) {
       if (!action) return
       const target = event.target
       if (isTypingTarget(target)) return
-      if (target instanceof Element && target.closest('dialog')) return
+      // Une fenêtre ouverte par-dessus (un outil) cache la vidéo, même si on a cliqué à côté d'elle.
+      if (document.querySelector('dialog[open]')) return
       // Espace sur un bouton atteint au clavier : c'est le bouton qui doit s'activer.
       if (action === 'playPause' && event.key === ' ' && isKeyboardFocusedControl(target)) return
       event.preventDefault()
       run.current(action)
     }
+    // Un curseur (le volume) réglé à la souris rend le clavier à la vidéo ; atteint au clavier, il le garde.
+    const onPointerUp = () => {
+      const slider = document.activeElement
+      if (slider instanceof HTMLInputElement && slider.type === 'range' && !slider.closest('dialog')) slider.blur()
+    }
     window.addEventListener('keydown', onKeyDown, true)
-    return () => window.removeEventListener('keydown', onKeyDown, true)
+    window.addEventListener('pointerup', onPointerUp)
+    return () => {
+      window.removeEventListener('keydown', onKeyDown, true)
+      window.removeEventListener('pointerup', onPointerUp)
+    }
   }, [])
 }

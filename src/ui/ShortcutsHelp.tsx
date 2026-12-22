@@ -6,7 +6,7 @@ import { CloseKey } from './CloseKey.tsx'
 const GUIDE: { title: string; text: string }[] = [
   {
     title: 'Le dossier du cours',
-    text: "Au premier lancement, choisissez le dossier qui contient vos méthodes ; « Profil → Changer le dossier du cours », en bas de la barre de gauche, permet d'en prendre un autre. Chaque sous-dossier est une méthode, ses dossiers deviennent les chapitres et épisodes du plan, et chaque vidéo .mp4 une leçon. Les backing tracks (.wav) et tablatures (.pdf, .gp, .gpx) rangés avec une vidéo lui sont rattachés. Après avoir ajouté une méthode, relancez l'application.",
+    text: "Au premier lancement, choisissez le dossier qui contient vos méthodes ; « Profil → Changer le dossier du cours », en bas de la barre de gauche, permet d'en prendre un autre. Chaque sous-dossier est une méthode, ses dossiers deviennent les chapitres et épisodes du plan, et chaque vidéo .mp4 une leçon. Les backing tracks (.wav) et tablatures (.pdf, .gp, .gpx) rangés avec une vidéo lui sont rattachés. Après avoir ajouté une méthode, revenez dans l'application : elle relit le dossier.",
   },
   {
     title: 'La barre de gauche',
@@ -22,15 +22,15 @@ const GUIDE: { title: string; text: string }[] = [
   },
   {
     title: 'Le pupitre',
-    text: "À droite de la vidéo : vos notes sur la leçon (enregistrées pendant la saisie), ses tablatures (le PDF s'affiche à la place de la vidéo ; « Jouer la partition » y affiche le fichier Guitar Pro et le joue : vitesse, métronome, boucle sur les mesures sélectionnées en glissant dessus), et ses backing tracks, proposés à chaque tempo fourni. Le métronome est dans la roue des outils, en bas de la barre de gauche (tempo réglé au curseur, d'un cran, en le tapant en rythme ou en l'écrivant : cliquez sur le nombre, ou tapez-le directement dans sa fenêtre ; le premier temps de chaque mesure est accentué). Il s'arrête quand on ferme sa fenêtre.",
+    text: "À droite de la vidéo : vos notes sur la leçon (enregistrées pendant la saisie), ses tablatures (le PDF s'affiche à la place de la vidéo ; « Jouer la partition » y affiche le fichier Guitar Pro et le joue : vitesse, métronome, boucle sur les mesures sélectionnées en glissant dessus), et ses backing tracks, proposés à chaque tempo fourni. Le métronome est dans la roue des outils, en bas de la barre de gauche (tempo réglé au curseur, d'un cran, en le tapant en rythme ou en l'écrivant : cliquez sur le nombre, ou tapez-le directement dans sa fenêtre ; le premier temps de chaque mesure est accentué). Espace le lance ou l'arrête ; fermer sa fenêtre l'arrête aussi, sauf pendant une routine.",
   },
   {
     title: 'Exercice du manche',
-    text: "Le bouton « Manche » ouvre un exercice pour apprendre les notes du manche : l'application en demande une, vous la jouez, le micro l'écoute. Jeu libre, série ou défi chronométré ; le bilan montre les notes les plus souvent ratées.",
+    text: "Le bouton « Manche » de la roue des outils ouvre un exercice pour apprendre les notes du manche : l'application en demande une, vous la jouez, le micro l'écoute. Jeu libre, série ou défi chronométré ; le bilan montre les notes les plus souvent ratées.",
   },
   {
     title: 'Vos données',
-    text: 'Progression, favoris, repères et notes restent sur cet ordinateur, et suivent une vidéo dont on renomme ou déplace le dossier (ou le fichier), tant qu’elle reste dans le dossier du cours. Les mises à jour de l’application s’installent seules, à la fermeture.',
+    text: 'Progression, favoris, repères et notes restent sur cet ordinateur, et suivent une vidéo dont on renomme ou déplace le dossier (ou le fichier), tant qu’elle reste dans le dossier du cours. Une sauvegarde est faite chaque jour ; « Profil → Sauvegardes » permet d’y revenir. Les mises à jour de l’application s’installent seules, au démarrage ; « Plus tard » les remet au démarrage suivant.',
   },
 ]
 

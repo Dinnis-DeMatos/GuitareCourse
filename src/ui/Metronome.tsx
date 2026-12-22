@@ -39,8 +39,10 @@ let state: MetronomeState = {
 }
 const listeners = new Set<() => void>()
 // Ceux qui comptent les temps entendus (le décompte d'une routine) : un même rang peut revenir deux fois de suite.
-const beatListeners = new Set<(beat: number) => void>()
+const beatListeners = new Set<(beat: number | null) => void>()
 let stopEngine: (() => void) | null = null
+// Un exercice de routine le fait battre : fermer la fenêtre « Métronome » ne le coupe pas.
+let held = false
 
 function update(patch: Partial<MetronomeState>) {
   state = { ...state, ...patch }
@@ -59,10 +61,19 @@ export function stopMetronome() {
   stopEngine()
   stopEngine = null
   update({ playing: false, beat: null })
+  for (const listener of beatListeners) listener(null)
 }
 
-/** Appelle `listener` à chaque temps entendu (0 = premier de la mesure) ; renvoie de quoi l'arrêter. */
-export function onMetronomeBeat(listener: (beat: number) => void): () => void {
+/** Garde le métronome à une routine, même si on ferme sa fenêtre ; renvoie de quoi le rendre. */
+export function holdMetronome(): () => void {
+  held = true
+  return () => {
+    held = false
+  }
+}
+
+/** Appelle `listener` à chaque temps entendu (0 = premier de la mesure), et avec null s'il s'arrête ; renvoie de quoi l'arrêter. */
+export function onMetronomeBeat(listener: (beat: number | null) => void): () => void {
   beatListeners.add(listener)
   return () => beatListeners.delete(listener)
 }
@@ -109,7 +120,7 @@ export function useMetronome(): MetronomeState {
  * d'un cran ou en le tapant, et des temps qui s'allument tour à tour, le premier de chaque mesure accentué.
  * Le tempo se tape aussi au clavier, dans son champ. `titled` : avec son titre de section, pour le
  * pupitre ; la fenêtre porte le sien. `typeAnywhere` : un chiffre tapé n'importe où dans la fenêtre
- * ouverte commence la saisie du tempo.
+ * ouverte commence la saisie du tempo, et Espace lance ou arrête.
  */
 export function Metronome({ titled = true, typeAnywhere = false }: { titled?: boolean; typeAnywhere?: boolean }) {
   const { bpm, beats, volume, playing, beat } = useMetronome()
@@ -124,7 +135,17 @@ export function Metronome({ titled = true, typeAnywhere = false }: { titled?: bo
     if (!typeAnywhere) return
     const onKeyDown = (event: KeyboardEvent) => {
       const input = field.current
-      if (!input?.closest('dialog')?.open || !/^\d$/.test(event.key) || isTypingTarget(event.target)) return
+      const dialog = input?.closest('dialog')
+      if (!input || !dialog?.open) return
+      // Même quand une commande de la fenêtre a le focus (sinon Espace rejouerait « + »), mais pas la barre de navigation.
+      if (event.key === ' ' && (event.target === document.body || dialog.contains(event.target as Node))) {
+        event.preventDefault()
+        if (event.repeat) return
+        // Un tempo en cours de saisie est retenu.
+        input.blur()
+        return togglePlaying()
+      }
+      if (!/^\d$/.test(event.key) || isTypingTarget(event.target)) return
       event.preventDefault()
       setDraft(event.key)
       input.focus()
@@ -291,7 +312,7 @@ export function MetronomeDialog({ open, onClose }: { open: boolean; onClose: () 
       className="sheet tool-panel metronome-sheet"
       aria-labelledby="metronome-sheet-title"
       onClose={() => {
-        stopMetronome()
+        if (!held) stopMetronome()
         onClose()
       }}
     >

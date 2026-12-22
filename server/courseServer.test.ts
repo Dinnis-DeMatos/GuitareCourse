@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, rename, rm, writeFile } from 'node:fs/promises'
 import { createServer, request, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
@@ -63,6 +63,19 @@ describe('API des données', () => {
     expect((await send('/api/backups', 'POST', { name: 'nope' })).status).toBe(400)
   })
 
+  it("rattache les données d'une sauvegarde faite avant un renommage, dès la première lecture", async () => {
+    const favorites = async () => (await send('/api/favorites', 'GET')).json()
+    await send('/api/course', 'GET')
+    await send('/api/favorites', 'PUT', { path: 'video.mp4', favorite: true })
+    await mkdir(path.join(dir, 'sauvegardes', '2026-12-01'), { recursive: true })
+    await writeFile(path.join(dir, 'sauvegardes', '2026-12-01', 'favorites.json'), '["video.mp4"]')
+    await rename(path.join(dir, 'cours', 'video.mp4'), path.join(dir, 'cours', 'renommee.mp4'))
+    await send('/api/course', 'GET')
+    expect(await favorites()).toEqual(['renommee.mp4'])
+    expect((await send('/api/backups', 'POST', { name: '2026-12-01' })).status).toBe(200)
+    expect(await favorites()).toEqual(['renommee.mp4'])
+  })
+
   it('enregistre des notes aussi longues que le permet la limite', async () => {
     const annotations = { notes: 'é'.repeat(MAX_NOTES_LENGTH), bookmarks: [] }
     expect((await send('/api/annotations', 'PUT', { path: 'a.mp4', ...annotations })).status).toBe(200)
@@ -92,6 +105,17 @@ describe('fichiers du cours (/media)', () => {
     for (const header of ['bytes=10-', 'bytes=5-2', 'bytes=-', 'octets=0-1']) {
       expect((await range('/media/video.mp4', header)).status).toBe(416)
     }
+  })
+
+  it("sert les fichiers d'un cours rangé à la racine d'un disque", async () => {
+    const drive = path.parse(dir).root
+    const handler = courseHandler(drive, dir, () => undefined)
+    const other = createServer((req, res) => handler(req, res, () => res.end()))
+    await new Promise<void>((resolve) => other.listen(0, '127.0.0.1', resolve))
+    const file = path.relative(drive, path.join(dir, 'cours', 'video.mp4')).split(path.sep).map(encodeURIComponent).join('/')
+    const response = await fetch(`http://127.0.0.1:${(other.address() as AddressInfo).port}/media/${file}`)
+    expect([response.status, await response.text()]).toEqual([200, '0123456789'])
+    await new Promise((resolve) => other.close(resolve))
   })
 
   it('ne sort jamais du dossier du cours', async () => {

@@ -311,16 +311,13 @@ function Drill() {
 
   // Fermer la fenêtre de l'exercice, ou l'application, termine la séance libre en cours ; un défi n'est
   // enregistré qu'une fois mené à son terme. L'application de bureau attend cet enregistrement avant de
-  // se fermer (electron/main.ts) ; dans un navigateur, `pagehide` en donne au moins la chance.
+  // se fermer (saveBeforeClose, media.ts) ; dans un navigateur, `pagehide` en donne au moins la chance.
   useEffect(() => {
-    const save = () => (modeRef.current === 'free' ? flush('free') : Promise.resolve())
-    const hooks = window as { saveTrainerSession?: () => Promise<void> }
-    hooks.saveTrainerSession = save
+    const save = () => void (modeRef.current === 'free' && flush('free'))
     window.addEventListener('pagehide', save)
     return () => {
-      delete hooks.saveTrainerSession
       window.removeEventListener('pagehide', save)
-      void save()
+      save()
     }
   }, [flush])
 

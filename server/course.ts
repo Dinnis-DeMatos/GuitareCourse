@@ -10,8 +10,14 @@ const KIND_BY_EXT: Record<string, MediaKind> = {
   gpx: 'tab',
 }
 
-/** Dossiers ignorés (insensible à la casse) : les archives zip du cours. */
-const IGNORED_FOLDERS = new Set(['zip'])
+/** Dossiers ignorés (insensible à la casse) : les archives zip du cours, et la corbeille si on choisit un disque entier. */
+const IGNORED_FOLDERS = new Set(['zip', '$recycle.bin'])
+
+/** Interdit de lecture (un dossier du système) : on fait sans. Toute autre erreur (disque parti…) reste une erreur. */
+const ifForbidden = (error: NodeJS.ErrnoException) => {
+  if (error.code === 'EPERM' || error.code === 'EACCES') return null
+  throw error
+}
 
 const collator = new Intl.Collator('fr', { numeric: true, sensitivity: 'base' })
 
@@ -71,18 +77,21 @@ async function scanFolder(absDir: string, relDir: string): Promise<CourseFolder>
 
     if (entry.isDirectory()) {
       if (IGNORED_FOLDERS.has(entry.name.toLowerCase())) continue
-      const sub = await scanFolder(abs, rel)
+      const sub = await scanFolder(abs, rel).catch(ifForbidden)
+      if (!sub) continue
       if (sub.folders.length > 0 || sub.files.length > 0) folders.push(sub)
     } else if (entry.isFile()) {
       const ext = path.extname(entry.name).slice(1).toLowerCase()
       const kind = KIND_BY_EXT[ext]
       if (!kind) continue
+      const info = await stat(abs).catch(ifForbidden)
+      if (!info) continue
       files.push({
         title: display(path.basename(entry.name, path.extname(entry.name))),
         ext,
         kind,
         path: rel,
-        size: (await stat(abs)).size,
+        size: info.size,
       })
     }
   }

@@ -17,6 +17,7 @@ import { FretboardTrainer } from './ui/FretboardTrainer.tsx'
 import { Intro } from './ui/Intro.tsx'
 import { Home } from './ui/Home.tsx'
 import { MetronomeDialog } from './ui/Metronome.tsx'
+import { replaceAll } from './ui/panels.ts'
 import { ShortcutsHelp } from './ui/ShortcutsHelp.tsx'
 import { TabLibrary } from './ui/TabLibrary.tsx'
 import { ToneBook } from './ui/ToneBook.tsx'
@@ -94,6 +95,7 @@ export default function App() {
   const [tabStart, setTabStart] = useState<LibraryScore | null>(null)
   // La routine en cours, et quand on l'a lancée : la relancer repart de zéro.
   const [practice, setPractice] = useState<{ routine: Routine; started: number } | null>(null)
+  const [routineStart, setRoutineStart] = useState<Routine | null>(null)
   // La suite d'accords qu'on joue, depuis le carnet.
   const [playing, setPlaying] = useState<ChordProgression | null>(null)
   // L'application s'ouvre sur l'accueil ; la marque, dans le plan, y ramène.
@@ -169,15 +171,18 @@ export default function App() {
     if (!progress) return loadAll()
     try {
       const tree = await load<CourseFolder>('/api/course')
+      // Le dossier se lit de nouveau (disque rebranché…), même s'il n'a pas changé.
+      setError(null)
       const text = JSON.stringify(tree)
       if (text === lastTree.current) return
-      lastTree.current = text
       // Un dossier renommé ou déplacé : le serveur vient de lui rattacher ses données, on les relit.
       const [saved, savedFavorites, savedAnnotations] = await Promise.all([
         load<ProgressMap>('/api/progress'),
         load<string[]>('/api/favorites'),
         load<AnnotationsMap>('/api/annotations'),
       ])
+      // Retenu seulement une fois tout relu : après un échec, la prochaine lecture recommence.
+      lastTree.current = text
       setRoot(tree)
       setProgress(saved)
       setFavorites(new Set(savedFavorites))
@@ -278,17 +283,22 @@ export default function App() {
   }
   const goHome = () => go('home')
 
+  const openSearch = useCallback(() => {
+    setSearchOpen(true)
+    setNavOpen(false)
+  }, [])
+
   // Ctrl+K ouvre la recherche, de partout.
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault()
-        setSearchOpen(true)
+        void replaceAll(openSearch)
       }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [])
+  }, [openSearch])
 
   /** Ouvre ce qu'on a choisi dans la recherche. */
   const pickFound = (target: SearchTarget) => {
@@ -300,7 +310,9 @@ export default function App() {
     }
     if (target.kind === 'chords') setPlaying(target.progression)
     if (target.kind === 'routine') {
-      setPractice({ routine: target.routine, started: Date.now() })
+      // Sans exercice, rien à lancer : on la montre, comme la page Routines qui grise « Lancer ».
+      if (target.routine.steps.length > 0) setPractice({ routine: target.routine, started: Date.now() })
+      else setRoutineStart(target.routine)
       go('routines')
     }
     if (target.kind === 'tone') {
@@ -378,10 +390,7 @@ export default function App() {
     <NavRail
       page={page}
       onHome={goHome}
-      onSearch={() => {
-        setSearchOpen(true)
-        setNavOpen(false)
-      }}
+      onSearch={openSearch}
       // Déjà dans les cours : sur écran étroit, le plan s'ouvre en tiroir.
       onCourses={() => (page === 'courses' ? setNavOpen(true) : go('courses'))}
       tools={[
@@ -522,7 +531,7 @@ export default function App() {
                 onAnnotationsBlur={() => flushAnnotations(lesson.id)}
                 onPrevious={previous ? () => select(previous) : null}
                 onNext={next ? () => select(next) : null}
-                onHelp={() => setHelpOpen(true)}
+                onHelp={() => void replaceAll(() => setHelpOpen(true))}
               />
             )}
           </main>
@@ -531,6 +540,7 @@ export default function App() {
       {/* Toujours montée : une routine en cours de modification attend qu'on revienne. */}
       <RoutineBook
         open={page === 'routines'}
+        start={routineStart}
         practice={practice}
         onStart={(routine) => setPractice({ routine, started: Date.now() })}
         onStop={() => setPractice(null)}

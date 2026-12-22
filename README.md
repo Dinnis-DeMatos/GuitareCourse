@@ -19,7 +19,8 @@ Désinstaller : Paramètres Windows → Applications. Vos données sont conserv�
 ## Ajouter une méthode de cours
 
 Chaque sous-dossier du dossier du cours est une méthode. Pour en ajouter une, déposer son dossier
-dedans (vidéos `.mp4`, backing tracks `.wav`, tablatures `.pdf` / `.gp` / `.gpx`) puis relancer l'application.
+dedans (vidéos `.mp4`, backing tracks `.wav`, tablatures `.pdf` / `.gp` / `.gpx`) puis revenir dans l'application :
+elle relit le dossier. Un dossier que Windows interdit de lire est ignoré.
 Une vidéo dont on renomme ou déplace le dossier (ou le fichier) garde sa progression, ses favoris, ses
 repères et ses notes : l'application la reconnaît à sa taille, retenue dans `data\sizes.json`. Au
 moindre doute (deux vidéos de même taille), elle ne devine rien.
@@ -34,14 +35,17 @@ Elles sont dans `%APPDATA%\GuitareCourse` :
 | `data\favorites.json` | leçons favorites |
 | `data\annotations.json` | repères et notes de chaque leçon |
 | `data\sizes.json` | taille de chaque vidéo, pour la reconnaître si elle change de place |
+| `data\chords.json` | outil Accords : suites d'accords enregistrées |
 | `data\trainer.json` | exercice du manche : notes ratées, historique des séances |
 | `data\tones.json` | outil Sons : réglages d'ampli et pédales enregistrés |
 | `data\routines.json` | outil Routines : routines d'entraînement enregistrées |
 | `data\routine-runs.json` | routines menées jusqu'au bout, pour le parcours de l'accueil |
-| `settings.json` | dossier du cours, position et taille de la fenêtre |
+| `data\freezes.json` | pauses de la série de jours de pratique |
+| `data\sauvegardes\` | copies des sept derniers jours, faites à l'ouverture (Profil → « Sauvegardes ») |
+| `settings.json` | dossiers du cours et des tablatures, thème, port, position et taille de la fenêtre |
 
-À sauvegarder si elles comptent pour vous : rien d'autre ne les copie. Pour choisir un autre dossier
-de cours, supprimer `settings.json` : l'application le redemande.
+Ces copies restent sur le même disque : si vos données comptent pour vous, copiez aussi ce dossier ailleurs. Pour choisir un autre dossier
+de cours : Profil, « Changer le dossier du cours ».
 
 En développement (`npm.cmd run dev` et `electron:dev`), les données restent dans le dossier `data/`
 du projet (ignoré par Git).
@@ -65,7 +69,7 @@ Une interface à plat, noire et blanche, où une seule couleur vive parle à la 
   arrondis ; ce que l'on touche pour jouer (lecture, curseurs) est rond. Les listes et le plan restent
   en filets droits.
 - **Navigation** : une barre à gauche sur toutes les pages : Accueil, Cours, Routines, Tablatures, puis
-  tout en bas la recherche, la roue des outils (métronome, manche, accords, sons) et le profil (parcours
+  tout en bas la recherche, la roue des outils (métronome, manche, accords, sons, quintes) et le profil (parcours
   et options). Les outils et la recherche sortent de leur bouton en se redressant, sur un voile de verre
   dépoli qui laisse la barre nette et cliquable.
 - **Mascotte** : sur l'accueil, un médiator évolue avec les jours de pratique d'affilée (1, 3, 7, 14, 30,
@@ -116,7 +120,7 @@ des fichiers sont ceux du tableau « Vos données »).
 ## Application de bureau
 
 - `electron/main.ts` lance le même service que le serveur de développement (`courseHandler`,
-  `server/courseServer.ts`) sur `127.0.0.1`, port libre, jamais exposé au réseau, et y charge
+  `server/courseServer.ts`) sur `127.0.0.1`, toujours le même port, jamais exposé au réseau, et y charge
   l'application construite. `electron/preload.ts` n'expose rien de Node à la page.
 - `scripts/electron.mjs` compile ces deux fichiers en un seul `main.cjs` (dépendances comprises :
   l'application empaquetée n'a pas de `node_modules`) dans `build/electron/`, y copie `dist/`, puis
@@ -128,8 +132,9 @@ des fichiers sont ceux du tableau « Vos données »).
 
 L'application installée cherche une version plus récente à chaque démarrage, dans les *Releases*
 GitHub du dépôt indiqué dans `package.json` (`build.publish`, aujourd'hui
-`Dinnis-DeMatos/GuitareCourse`). Elle la télécharge en fond, prévient par une notification, et
-l'installe à la fermeture. Hors ligne ou sans version publiée, elle démarre normalement.
+`Dinnis-DeMatos/GuitareCourse`). Une petite fenêtre montre le téléchargement, puis
+l'application s'installe et se relance. « Plus tard » ouvre l'application sans attendre : la mise à jour se
+fera au démarrage suivant. Hors ligne ou sans version publiée, elle démarre normalement.
 
 Le dépôt doit être **public** : un dépôt privé demanderait un jeton d'accès embarqué dans l'application.
 

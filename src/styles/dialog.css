@@ -810,44 +810,44 @@ dialog.tool-panel {
  * survol. Les couleurs ne changent pas : l'action principale reste pleine de la couleur de
  * l'application, une touche engagée reste pleine. Les groupes accolés deviennent des pastilles espacées.
  */
-:where(.tool-panel, .search-panel, .page, .app, .home) :is(.btn, .sw) {
+:where(.tool-panel, .player, .search-panel, .page, .app, .home) :is(.btn, .sw) {
   border-radius: 999px;
 }
 
-:where(.tool-panel, .search-panel, .page, .app, .home) :is(.btn, .sw):not(.btn-solid, [aria-pressed='true']) {
+:where(.tool-panel, .player, .search-panel, .page, .app, .home) :is(.btn, .sw):not(.btn-solid, [aria-pressed='true']) {
   border-color: var(--line-strong);
 }
 
-:where(.tool-panel, .search-panel, .page, .app, .home) :is(.btn, .sw):not(.btn-solid, [aria-pressed='true']):hover:not(:disabled) {
+:where(.tool-panel, .player, .search-panel, .page, .app, .home) :is(.btn, .sw):not(.btn-solid, [aria-pressed='true']):hover:not(:disabled) {
   border-color: var(--text-3);
   background: var(--raised);
 }
 
-:where(.tool-panel, .search-panel, .page, .app, .home) :is(.keys, .drill-group) {
+:where(.tool-panel, .player, .search-panel, .page, .app, .home) :is(.keys, .drill-group) {
   gap: 6px;
 }
 
-:where(.tool-panel, .search-panel, .page, .app, .home) :is(.keys .sw + .sw, .drill-group .btn + .btn) {
+:where(.tool-panel, .player, .search-panel, .page, .app, .home) :is(.keys .sw + .sw, .drill-group .btn + .btn) {
   margin-left: 0;
 }
 
 /* Les champs suivent : coins arrondis, même filet. */
-:where(.tool-panel, .search-panel, .page, .app, .home) :is(.chord-input, select, .score-bpm) {
+:where(.tool-panel, .player, .search-panel, .page, .app, .home) :is(.chord-input, select, .score-bpm) {
   border-radius: 12px;
 }
 
 /* Les touches de clavier dessinées dans les commandes (Espace, Entrée…) : en pastilles aussi. */
-:where(.tool-panel, .search-panel, .page, .app, .home) kbd {
+:where(.tool-panel, .player, .search-panel, .page, .app, .home) kbd {
   border-radius: 999px;
 }
 
 /* Les exercices d'une routine lancée, à choisir dans l'ordre : des pastilles aussi. */
-:where(.tool-panel, .search-panel, .page, .app, .home) .player-sequence button {
+:where(.tool-panel, .player, .search-panel, .page, .app, .home) .player-sequence button {
   border-radius: 999px;
   border-color: var(--line-strong);
 }
 
-:where(.tool-panel, .search-panel, .page, .app, .home) .player-sequence button:not([aria-current]):hover {
+:where(.tool-panel, .player, .search-panel, .page, .app, .home) .player-sequence button:not([aria-current]):hover {
   border-color: var(--text-3);
   background: var(--raised);
 }

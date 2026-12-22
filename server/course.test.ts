@@ -1,10 +1,20 @@
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { CourseFolder } from '../src/courseTypes.ts'
 import { buildOutline, lessonsOf } from '../src/lessons.ts'
 import { display, scanCourse } from './course.ts'
+
+// Un dossier « Interdit » que Windows refuse de lire, et un « Disparu » dont le disque est parti.
+vi.mock('node:fs/promises', async (original) => {
+  const fs = await original<typeof import('node:fs/promises')>()
+  const readdir = (dir: string, options: { withFileTypes: true }) => {
+    const code = { Interdit: 'EPERM', Disparu: 'ENOENT' }[path.basename(dir)]
+    return code ? Promise.reject(Object.assign(new Error(code), { code })) : fs.readdir(dir, options)
+  }
+  return { ...fs, readdir }
+})
 
 let root: string
 beforeEach(async () => {
@@ -21,6 +31,14 @@ async function touch(...parts: string[]) {
 const lessonTitles = (course: CourseFolder) => lessonsOf(buildOutline(course)).map((l) => l.title)
 
 describe('scanCourse', () => {
+  it('ignore un sous-dossier interdit de lecture, mais signale un disque parti', async () => {
+    await touch('1 CHAP 1 Base', 'premiere.mp4')
+    await touch('Interdit', 'cachee.mp4')
+    expect(lessonTitles(await scanCourse(root))).toEqual(['premiere'])
+    await touch('Disparu', 'perdue.mp4')
+    await expect(scanCourse(root)).rejects.toThrow('ENOENT')
+  })
+
   it('prend en compte un chapitre ajouté après coup, sans redémarrage', async () => {
     await touch('1 CHAP 1 Base', 'Ep 1 A', 'Part 1', 'premiere.mp4')
     expect(lessonTitles(await scanCourse(root))).toEqual(['premiere'])

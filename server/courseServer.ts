@@ -60,7 +60,8 @@ async function sendMedia(req: IncomingMessage, res: ServerResponse, root: string
 
   // Empêche de sortir du dossier du cours (« .. », chemins absolus).
   const absolute = path.resolve(root, relative)
-  if (absolute !== root && !absolute.startsWith(root + path.sep)) {
+  // La racine d'un disque (« S:\ ») finit déjà par un séparateur.
+  if (absolute !== root && !absolute.startsWith(root.endsWith(path.sep) ? root : root + path.sep)) {
     return sendJson(res, 403, { error: 'Accès refusé.' })
   }
 
@@ -334,6 +335,8 @@ export function courseHandler(
           }
           // Les données viennent d'être remplacées : l'avertissement d'une récupération n'a plus lieu d'être.
           recoveries.length = 0
+          // Des chemins d'avant un renommage sont peut-être revenus : à rattacher avant la prochaine lecture.
+          relinked = null
           return sendJson(res, 200, { restored: name })
         }
         return sendJson(res, 405, { error: 'Méthode non autorisée.' })

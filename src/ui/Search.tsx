@@ -4,7 +4,7 @@ import type { Course } from '../lessons.ts'
 import { formatTime } from '../progress.ts'
 import type { Routine } from '../routines.ts'
 import { MAX_PER_KIND, search, type SearchHit, type SearchSources, type SearchTarget } from '../search.ts'
-import { listScores, withCourseScores } from '../tabLibrary.ts'
+import { groupScores, listScores, withCourseScores } from '../tabLibrary.ts'
 import type { Tone } from '../tones.ts'
 import { CloseKey } from './CloseKey.tsx'
 import { readOrNull } from '../media.ts'
@@ -28,7 +28,7 @@ function actionOf(target: SearchTarget): string {
     case 'chords':
       return 'Jouer'
     case 'routine':
-      return 'Lancer'
+      return target.routine.steps.length > 0 ? 'Lancer' : 'Ouvrir'
     default:
       return 'Ouvrir'
   }
@@ -114,7 +114,7 @@ export function Search({
       chords: tools.progressions?.map((p) => p.name) ?? [],
       routine: tools.routines?.map((r) => r.name) ?? [],
       tone: tools.tones?.map((t) => t.name) ?? [],
-      tab: tools.scores?.map((s) => s.file.title) ?? [],
+      tab: groupScores(tools.scores).map(([score]) => score.file.title),
     }
     return (Object.keys(GROUPS) as SearchTarget['kind'][]).map((kind) => {
       const list = titles[kind].filter((t) => t.trim() !== '')

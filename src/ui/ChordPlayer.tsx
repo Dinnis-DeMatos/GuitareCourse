@@ -4,6 +4,7 @@ import { MAX_BPM, MIN_BPM, clampBpm, startMetronome } from '../metronome.ts'
 import { chordAtMeasure, measureOfChord, playedChords, playedDurations } from '../progressions.ts'
 import { isTypingTarget } from '../shortcuts.ts'
 import { ChordDiagram, RhythmStrip } from './ChordBook.tsx'
+import { CloseKey } from './CloseKey.tsx'
 import { Icon } from './Icon.tsx'
 import { stopMetronome, useMetronome } from './Metronome.tsx'
 
@@ -118,10 +119,7 @@ export function ChordPlayer({ progression: wanted, onClose }: { progression: Cho
             <p className="sheet-kicker">{progression.capo ? `Jouer · Capo case ${progression.capo}` : 'Jouer'}</p>
             <h2 id="player-title">{progression.name}</h2>
           </div>
-          <button type="button" className="btn" onClick={onClose}>
-            <Icon name="close" />
-            Fermer
-          </button>
+          <CloseKey onClick={onClose} />
         </div>
 
         <div className="player-stage" data-counting={counting || undefined}>

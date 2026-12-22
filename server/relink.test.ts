@@ -65,6 +65,7 @@ describe('relinkMoved', () => {
     expect(await read('progress.json')).toEqual({ 'M/Chapitre/a.mp4': entry })
     expect(await read('favorites.json')).toEqual(['M/Chapitre/a.mp4'])
     expect(Object.keys(await read('annotations.json'))).toEqual(['M/Chapitre/a.mp4'])
-    expect(await read('sizes.json')).toEqual({ 'M/Chapitre/a.mp4': 100 })
+    // L'ancien chemin reste connu : une sauvegarde d'avant le renommage, restaurée, est rattachée à son tour.
+    expect(await read('sizes.json')).toEqual({ 'M/Chap/a.mp4': 100, 'M/Chapitre/a.mp4': 100 })
   })
 })

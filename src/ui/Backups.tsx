@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { reloadRestored } from '../media.ts'
 import { CloseKey } from './CloseKey.tsx'
 
 /** Mêmes données que server/backups.ts et server/jsonStore.ts. */
@@ -21,6 +22,11 @@ const FILE_NAMES: Record<string, string> = {
   'annotations.json': 'les notes et repères',
   'trainer.json': "le suivi de l'exercice du manche",
   'chords.json': "le carnet d'accords",
+  'sizes.json': 'le repérage des vidéos déplacées',
+  'tones.json': 'les sons',
+  'routines.json': 'les routines',
+  'routine-runs.json': 'les routines terminées',
+  'freezes.json': 'les gels de la série',
 }
 
 const describeFile = (file: string) => FILE_NAMES[file] ?? file
@@ -52,8 +58,8 @@ export function RecoveryNotice({ recoveries }: { recoveries: Recovery[] }) {
 }
 
 /**
- * Les sauvegardes des données (une par jour, sept jours) : en remettre une remplace la progression, les
- * favoris, les notes, le suivi du manche et le carnet, puis recharge l'application.
+ * Les sauvegardes des données (une par jour, sept jours) : en remettre une remplace toutes les données
+ * qu'elle contient, puis recharge l'application.
  */
 export function BackupsDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null)
@@ -85,7 +91,7 @@ export function BackupsDialog({ open, onClose }: { open: boolean; onClose: () =>
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ name }),
     })
-      .then((response) => (response.ok ? window.location.reload() : Promise.reject()))
+      .then((response) => (response.ok ? reloadRestored() : Promise.reject()))
       .catch(() => {
         setRestoring(null)
         setError(true)
@@ -110,8 +116,8 @@ export function BackupsDialog({ open, onClose }: { open: boolean; onClose: () =>
         </div>
         <p className="backups-lead">
           Vos données sont sauvegardées chaque jour à l'ouverture de l'application ; les sept derniers jours sont
-          gardés. Restaurer une sauvegarde remet votre progression, vos favoris, vos notes, le suivi du manche et le
-          carnet d'accords dans l'état de ce jour-là. L'état actuel est gardé : vous pourrez y revenir.
+          gardés. Restaurer une sauvegarde remet votre progression, vos favoris, vos notes, le suivi du manche, vos
+          accords, vos sons et vos routines dans l'état de ce jour-là. L'état actuel est gardé : vous pourrez y revenir.
         </p>
         {error && (
           <p className="notice" role="alert">
